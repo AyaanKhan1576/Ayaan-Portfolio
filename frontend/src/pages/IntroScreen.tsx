@@ -38,9 +38,9 @@ export function IntroScreen({
         <div aria-label="Choose portfolio experience" className="pf-gateway-options">
           <button className="pf-gateway-card pf-enter" onClick={() => enterMode("professional")} style={delay(420)} type="button">
             <span className="pf-gateway-copy">
-              <span className="pf-eyebrow">One is built for clarity.</span>
+              <span className="pf-eyebrow">The quick read</span>
               <span className="pf-gateway-card-title">Professional Portfolio</span>
-              <span className="pf-gateway-card-text">Structured, technical, recruiter-focused.</span>
+              <span className="pf-gateway-card-text">Work, projects, and resume at a glance.</span>
               <span className="pf-link" aria-hidden="true">Enter<ChevronRight size={16} strokeWidth={2.25} /></span>
             </span>
             <span aria-hidden="true" className="pf-gateway-media pf-gateway-media-paper">
@@ -50,7 +50,7 @@ export function IntroScreen({
 
           <button className="pf-gateway-card pf-gateway-card-light pf-enter" onClick={() => enterMode("room")} style={delay(540)} type="button">
             <span className="pf-gateway-copy">
-              <span className="pf-eyebrow">One is built for curiosity.</span>
+              <span className="pf-eyebrow">The scenic route</span>
               <span className="pf-gateway-card-title">Interactive Portfolio</span>
               <span className="pf-gateway-card-text">Enter Ayaan&apos;s Room, the playable portfolio.</span>
               <span className="pf-link" aria-hidden="true">Play<ChevronRight size={16} strokeWidth={2.25} /></span>

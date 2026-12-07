@@ -146,15 +146,15 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
         <div className="pf-container">
           <p className="pf-kicker" data-reveal="">About Me</p>
           <p className="pf-statement" data-reveal="">
-            I’m an AI & Software Engineer <span>interested in building intelligent systems that are practical, scalable, and production ready.</span>
+            I build AI and backend systems, <span>and I care most about the part after the demo: making them reliable enough to ship.</span>
           </p>
           <div className="pf-about-grid">
             <figure className="pf-portrait" data-reveal="">
               <SmartImage alt="Ayaan Khan" fallback="Ayaan Khan" src="/media/portrait.jpg" />
             </figure>
             <div className="pf-about-copy" data-reveal="" style={revealDelay(1, 140)}>
-              <p>A Computer Science graduate of FAST NUCES, Class of 2026, and now a Software Engineer at Knowledge Systems &amp; Practices, I’ve worked on LLMs, RAG pipelines, AI agents, fullstack applications, cloud infrastructure, and real-time ML systems.</p>
-              <p>I primarily work with Python and modern AI frameworks, with a strong C/C++ foundation and experience across Docker, Kubernetes, CI/CD, data pipelines, and backend system design.</p>
+              <p>I graduated in Computer Science from FAST NUCES in 2026 and now work as a Software Engineer at Knowledge Systems &amp; Practices. Along the way I’ve built LLM and RAG pipelines, AI agents, fullstack apps, cloud infrastructure, and real-time ML systems.</p>
+              <p>Python is my main language, with a solid grounding in C and C++ underneath. I’m comfortable working across Docker, Kubernetes, CI/CD, data pipelines, and backend design.</p>
             </div>
           </div>
         </div>
@@ -169,8 +169,8 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
           </article>
           <article className="pf-tile pf-band-dark pf-resume-tile" data-reveal="" id="resume" style={revealDelay(1, 140)}>
             <p className="pf-kicker">Resume</p>
-            <h2 className="pf-tile-title">One page, the full picture.</h2>
-            <p className="pf-tile-text">View or download resume from here.</p>
+            <h2 className="pf-tile-title">The short version.</h2>
+            <p className="pf-tile-text">Everything on one page. Read it here or download a copy.</p>
             <div className="pf-button-row">
               <button
                 className="pf-btn"
@@ -257,8 +257,8 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
 
       <section className="pf-band pf-band-dark pf-section" id="experience">
         <div className="pf-container">
-          <SectionHeader kicker="Experience" title="Applied work in motion.">
-            From embedded systems and automation into agentic AI, data pipelines, and production software engineering.
+          <SectionHeader kicker="Experience" title="Where I’ve worked.">
+            I started out writing C/C++ for embedded Linux, moved through data and agentic AI internships, and now build production software full time.
           </SectionHeader>
           <ol className="pf-timeline">
             {experience.map((item) => {
@@ -290,8 +290,8 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
 
       <section className="pf-band pf-band-gray pf-section" id="work">
         <div className="pf-container">
-          <SectionHeader kicker="Projects and Skills" title="Production-facing case studies.">
-            {projects.length} projects across AI/ML, computer vision, RAG, agentic workflows, backend engineering, DevOps, and data science.
+          <SectionHeader kicker="Projects and Skills" title="Things I’ve built.">
+            {projects.length} projects so far, from computer vision and RAG to AI agents, backend services, DevOps, and data science.
           </SectionHeader>
           <div className="pf-feature-grid">
             {featuredProjects.map((project, index) => (
@@ -327,7 +327,7 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
 
       <section className="pf-band pf-band-dark pf-section" id="honors">
         <div className="pf-container">
-          <SectionHeader kicker="Leadership and Honors" title="Signals beyond repositories." />
+          <SectionHeader kicker="Leadership and Honors" title="Outside of code." />
           <HonorsGallery />
         </div>
       </section>
