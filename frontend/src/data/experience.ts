@@ -5,7 +5,7 @@ export const experience = [
     detail: "Fixed 181 audit findings in the first month, including 95 across school finance and payroll workflows; cut median staff dashboard read latency by 55%; consolidated 153 duplicated API response definitions into shared contracts; hardened 15 scheduled background jobs; and strengthened role- and campus-based access controls.",
   },
   {
-    period: "Apr 2026 - Present",
+    period: "Apr 2026 - Sep 2026",
     title: "Project Associate - Kodifly",
     detail: "Improved cross-team coordination through Jira workflow management, project documentation, PRDs, UATs, training manuals, technical reports, and structured software/hardware requirements.",
   },
