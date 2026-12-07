@@ -1,31 +1,29 @@
 /**
  * Module: ProfessionalPortfolio.tsx
- * Description: Professional home page. A static, typographic single page with
- * About, Contact, Resume, Education, Experience, Featured Projects, Skills,
- * All Projects, and Leadership sections.
+ * Description: Professional home page. Alternating dark, light, and gray bands with a
+ * cinematic hero, a scroll-scaled showcase video, and restrained reveal motion.
  */
-import type { MouseEvent as ReactMouseEvent, PointerEvent } from "react";
 import { useRef, useState } from "react";
-import { ArrowRight, Download, Gamepad2 } from "lucide-react";
+import { Download, Gamepad2 } from "lucide-react";
 import {
   ProfessionalFooter,
   ProfessionalNav,
-  Section,
+  SectionHeader,
   SocialLinks,
+  TextLink,
+  revealDelay,
   scrollToSection,
-  sectionOrder,
   type PortfolioRoute,
 } from "../components/professional/ProfessionalChrome";
 import { HonorsGallery } from "../components/professional/HonorsGallery";
-import { FeaturedProjectCard, ProjectPreviewDialog } from "../components/professional/ProjectComponents";
+import { AutoVideo, FeaturedProjectTile, ProjectPreviewDialog, ProjectThumb, TagList } from "../components/professional/ProjectComponents";
 import { config } from "../config";
 import { education } from "../data/education";
 import { experience } from "../data/experience";
 import { projects } from "../data/projects";
 import { skills } from "../data/skills";
 import { useCopyEmail } from "../hooks/useCopyEmail";
-import { useProfessionalSound } from "../hooks/useProfessionalSound";
-import { useProfessionalTheme } from "../hooks/useProfessionalTheme";
+import { prefersReducedMotion, useReveal, useScrollProgress } from "../hooks/useMotion";
 import { displayText } from "../lib/projectFilters";
 import { downloadResume } from "../services/api";
 import { trackEvent } from "../services/analytics";
@@ -34,7 +32,8 @@ import type { Project } from "../types";
 export type { PortfolioRoute } from "../components/professional/ProfessionalChrome";
 
 const featuredIds = ["pose2play", "financial-sentiment-rag", "event-booking-microservices", "synthetic-music-detector"];
-const previewIds = ["pose2play", "financial-sentiment-rag", "event-booking-microservices", "synthetic-music-detector"];
+const showcaseId = "pose2play";
+const ARCHIVE_PREVIEW_COUNT = 6;
 
 const oLevelSubjects = ["Mathematics", "Additional Mathematics", "Physics", "Chemistry", "Biology", "English", "Urdu", "Pakistan Studies", "Islamiat", "Global Perspectives"];
 const aLevelSubjects = ["A*: Physics", "A*: Mathematics", "A*: Biology", "A: Chemistry", "SAT: 790 Math / 710 English"];
@@ -74,103 +73,93 @@ const experienceDetails: ExperienceDetail[] = [
   },
 ];
 
-const sectionNumber = (id: (typeof sectionOrder)[number][0]) =>
-  String(sectionOrder.findIndex(([sectionId]) => sectionId === id) + 1).padStart(2, "0");
-
 export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: PortfolioRoute) => void }) {
-  const lastSoundTargetRef = useRef<Element | null>(null);
+  const pageRef = useRef<HTMLElement | null>(null);
+  const heroRef = useRef<HTMLElement | null>(null);
+  const showcaseRef = useRef<HTMLDivElement | null>(null);
+  const [motionEnabled] = useState(() => !prefersReducedMotion());
   const [previewProject, setPreviewProject] = useState<Project | null>(null);
   const { copyEmail, copyStatus } = useCopyEmail();
-  const sound = useProfessionalSound();
-  const { theme, toggleTheme } = useProfessionalTheme();
+
   const featuredProjects = projects.filter((project) => featuredIds.includes(project.id));
-  const previewProjects = projects.filter((project) => previewIds.includes(project.id));
+  const showcase = projects.find((project) => project.id === showcaseId);
+  const archivePreview = projects.filter((project) => !featuredIds.includes(project.id) && project.screenshots.length > 0).slice(0, ARCHIVE_PREVIEW_COUNT);
 
-  function handlePointerOver(event: PointerEvent<HTMLElement>) {
-    const interactive = (event.target as HTMLElement).closest("a, button");
-    if (!interactive || interactive === lastSoundTargetRef.current) return;
-    lastSoundTargetRef.current = interactive;
-    sound.play("hover");
-  }
-
-  function handleInteractionClick(event: ReactMouseEvent<HTMLElement>) {
-    if ((event.target as HTMLElement).closest("a, button")) sound.play("select");
-  }
+  useReveal(pageRef);
+  useScrollProgress(heroRef, "leave", "--hero-progress");
+  useScrollProgress(showcaseRef, "enter", "--showcase-progress");
 
   return (
-    <main className="pf" data-theme={theme} onClickCapture={handleInteractionClick} onPointerOverCapture={handlePointerOver}>
-      <ProfessionalNav
-        current="home"
-        onNavigate={onNavigate}
-        onToggleSound={sound.toggle}
-        onToggleTheme={toggleTheme}
-        soundEnabled={sound.enabled}
-        theme={theme}
-      />
+    <main className={`pf ${motionEnabled ? "pf-motion" : ""}`} ref={pageRef}>
+      <ProfessionalNav current="home" onNavigate={onNavigate} />
 
-      <section className="pf-hero" id="top">
-        <div className="pf-container pf-hero-grid">
-          <div className="pf-hero-copy">
-            <p className="pf-eyebrow">AI & Software Engineer</p>
-            <h1 className="pf-display">Ayaan Khan</h1>
-            <p className="pf-lede">Building production-ready intelligent systems with LLMs, Computer Vision, RAG, AI Agents, and backend engineering.</p>
-            <div className="pf-actions">
-              <button className="pf-btn pf-btn-primary" onClick={() => onNavigate("/room")} type="button">
-                <Gamepad2 aria-hidden="true" size={17} /> Enter Interactive Portfolio
-              </button>
-            </div>
+      <section className="pf-band pf-band-dark pf-hero" id="top" ref={heroRef}>
+        <div className="pf-container pf-hero-inner">
+          <p className="pf-hero-eyebrow pf-enter" style={revealDelay(1, 120)}>AI & Software Engineer</p>
+          <h1 className="pf-display pf-enter" style={revealDelay(2, 120)}>Ayaan Khan</h1>
+          <p className="pf-hero-lede pf-enter" style={revealDelay(3, 120)}>
+            Building production-ready intelligent systems with LLMs, Computer Vision, RAG, AI Agents, and backend engineering.
+          </p>
+          <div className="pf-hero-actions pf-enter" style={revealDelay(4, 120)}>
+            <button className="pf-btn" onClick={() => onNavigate("/room")} type="button">
+              <Gamepad2 aria-hidden="true" size={18} /> Enter Interactive Portfolio
+            </button>
+            <TextLink onClick={() => scrollToSection("featured")}>Explore projects</TextLink>
+          </div>
+          <div className="pf-enter" style={revealDelay(5, 120)}>
             <SocialLinks copyEmail={copyEmail} copyStatus={copyStatus} />
           </div>
-          <nav aria-label="Page sections" className="pf-hero-index">
-            <ol>
-              {sectionOrder.map(([id, label], index) => (
-                <li key={id}>
-                  <button onClick={() => scrollToSection(id)} type="button">
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    {label}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </nav>
         </div>
       </section>
 
-      <Section id="about" number={sectionNumber("about")} title="About Me">
-        <div className="pf-prose">
-          <p className="pf-lead">I’m an AI & Software Engineer interested in building intelligent systems that are practical, scalable, and production ready.</p>
-          <p>Currently pursuing a BS in Computer Science at FAST NUCES, Class of 2026, I’ve worked on LLMs, RAG pipelines, AI agents, fullstack applications, cloud infrastructure, and real-time ML systems.</p>
-          <p>I primarily work with Python and modern AI frameworks, with a strong C/C++ foundation and experience across Docker, Kubernetes, CI/CD, data pipelines, and backend system design.</p>
-        </div>
-      </Section>
-
-      <Section id="contact" number={sectionNumber("contact")} title="Contact">
-        <SocialLinks copyEmail={copyEmail} copyStatus={copyStatus} variant="list" />
-      </Section>
-
-      <Section id="resume" number={sectionNumber("resume")} title="Resume">
-        <div className="pf-resume">
-          <div aria-label="Resume summary" className="pf-resume-doc">
-            <p className="pf-resume-name">Ayaan Khan</p>
-            <p>AI & Software Engineer</p>
-            <p className="pf-muted">LLMs / RAG / Computer Vision / AI Agents / Backend Systems</p>
-            <hr />
-            <p className="pf-resume-label">Experience</p>
-            <p>Kodifly — Project Associate</p>
-            <p>sïParadigm — Data Analyst Intern</p>
-            <p>DreamAI Software — Agentic AI Intern</p>
-            <p>Teresol — Software Development Intern</p>
-            <p className="pf-resume-label">Education</p>
-            <p>FAST-NUCES — BS Computer Science</p>
-            <p className="pf-resume-label">Selected Systems</p>
-            <p>Pose2Play, Financial Sentiment RAG, Event Booking Microservices</p>
+      {showcase?.demo_video_url ? (
+        <section aria-label="Showcase" className="pf-band pf-band-dark pf-showcase">
+          <div className="pf-container">
+            <div className="pf-showcase-frame" ref={showcaseRef}>
+              <AutoVideo label={`${showcase.title} demo`} src={showcase.demo_video_url} />
+            </div>
+            <div className="pf-showcase-caption" data-reveal="">
+              <p className="pf-eyebrow">{showcase.tags.slice(0, 2).join(" / ")}</p>
+              <h2 className="pf-title-lg">{showcase.title}</h2>
+              <p className="pf-tile-text">{showcase.short_description}</p>
+              <TextLink onClick={() => setPreviewProject(showcase)}>Watch the demo</TextLink>
+            </div>
           </div>
-          <div className="pf-resume-actions">
-            <p>View or download resume from here.</p>
-            <div className="pf-actions">
-              <a className="pf-btn pf-btn-secondary" href={config.resumeFallbackUrl} rel="noreferrer" target="_blank">View Resume</a>
+        </section>
+      ) : null}
+
+      <section className="pf-band pf-band-light pf-section" id="about">
+        <div className="pf-container">
+          <p className="pf-kicker" data-reveal="">About Me</p>
+          <p className="pf-statement" data-reveal="">
+            I’m an AI & Software Engineer <span>interested in building intelligent systems that are practical, scalable, and production ready.</span>
+          </p>
+          <div className="pf-about-grid">
+            <figure className="pf-portrait" data-reveal="">
+              <img alt="Ayaan Khan" loading="lazy" src="/assets/media/portrait.jpg" />
+            </figure>
+            <div className="pf-about-copy" data-reveal="" style={revealDelay(1, 140)}>
+              <p>Currently pursuing a BS in Computer Science at FAST NUCES, Class of 2026, I’ve worked on LLMs, RAG pipelines, AI agents, fullstack applications, cloud infrastructure, and real-time ML systems.</p>
+              <p>I primarily work with Python and modern AI frameworks, with a strong C/C++ foundation and experience across Docker, Kubernetes, CI/CD, data pipelines, and backend system design.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Contact and resume" className="pf-band pf-band-gray pf-section">
+        <div className="pf-container pf-duo">
+          <article className="pf-tile pf-contact-tile" data-reveal="" id="contact">
+            <p className="pf-kicker">Contact</p>
+            <h2 className="pf-tile-title">Get in touch.</h2>
+            <SocialLinks copyEmail={copyEmail} copyStatus={copyStatus} variant="list" />
+          </article>
+          <article className="pf-tile pf-band-dark pf-resume-tile" data-reveal="" id="resume" style={revealDelay(1, 140)}>
+            <p className="pf-kicker">Resume</p>
+            <h2 className="pf-tile-title">One page, the full picture.</h2>
+            <p className="pf-tile-text">View or download resume from here.</p>
+            <div className="pf-button-row">
               <button
-                className="pf-btn pf-btn-primary"
+                className="pf-btn"
                 onClick={() => {
                   void trackEvent({ eventType: "resume_download", metadata: { surface: "professional_editorial" } });
                   void downloadResume();
@@ -179,116 +168,144 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
               >
                 Download Resume <Download aria-hidden="true" size={17} />
               </button>
+              <TextLink href={config.resumeFallbackUrl}>View Resume</TextLink>
             </div>
+            <div aria-label="Resume summary" className="pf-paper">
+              <p className="pf-paper-name">Ayaan Khan</p>
+              <p>AI & Software Engineer</p>
+              <p className="pf-paper-muted">LLMs / RAG / Computer Vision / AI Agents / Backend Systems</p>
+              <p className="pf-paper-label">Experience</p>
+              <p>Kodifly — Project Associate</p>
+              <p>sïParadigm — Data Analyst Intern</p>
+              <p>DreamAI Software — Agentic AI Intern</p>
+              <p>Teresol — Software Development Intern</p>
+              <p className="pf-paper-label">Education</p>
+              <p>FAST-NUCES — BS Computer Science</p>
+              <p className="pf-paper-label">Selected Systems</p>
+              <p>Pose2Play, Financial Sentiment RAG, Event Booking Microservices</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section className="pf-band pf-band-light pf-section" id="education">
+        <div className="pf-container">
+          <SectionHeader kicker="Education" title="Computer science foundation." />
+          <article className="pf-tile pf-edu-main" data-reveal="">
+            <div className="pf-edu-head">
+              <div>
+                <p className="pf-eyebrow">University</p>
+                <h3 className="pf-tile-title">{education.university}</h3>
+                <p className="pf-tile-text">{education.degree} / {education.location}</p>
+              </div>
+              <p className="pf-edu-period">{education.period}</p>
+            </div>
+            <dl className="pf-stats">
+              <div><dt>Standing</dt><dd><b>{education.highlights[0]}</b>Current academic progression in the BS Computer Science program.</dd></div>
+              <div><dt>Recognition</dt><dd><b>{education.highlights[1]}</b>Academic recognition during the BS Computer Science program.</dd></div>
+              <div><dt>Societies</dt><dd><b>Debating Society / FPDC</b>Secretary General Debating Society and Deputy Director General Internals, FAST Parliamentary Debating Championship.</dd></div>
+            </dl>
+            <TagList items={education.coursework} />
+          </article>
+          <div className="pf-duo pf-duo-tight">
+            <article className="pf-tile pf-edu-school" data-reveal="">
+              <p className="pf-eyebrow">A Levels</p>
+              <p className="pf-big-figure">3A* and 1A</p>
+              <p className="pf-figure-sub">SAT 1500</p>
+              <h3 className="pf-title-md">Beaconhouse Potohar Campus</h3>
+              <TagList items={aLevelSubjects} variant="text" />
+            </article>
+            <article className="pf-tile pf-edu-school" data-reveal="" style={revealDelay(1, 140)}>
+              <p className="pf-eyebrow">GCSE O Levels</p>
+              <p className="pf-big-figure">10A*s</p>
+              <p className="pf-figure-sub">&nbsp;</p>
+              <h3 className="pf-title-md">Beaconhouse Potohar Campus</h3>
+              <TagList items={oLevelSubjects} variant="text" />
+            </article>
           </div>
         </div>
-      </Section>
+      </section>
 
-      <Section id="education" number={sectionNumber("education")} title="Education">
-        <div className="pf-entries">
-          <article className="pf-entry">
-            <div className="pf-entry-meta">
-              <span>University</span>
-              <span>{education.period}</span>
-            </div>
-            <div className="pf-entry-main">
-              <h3 className="pf-h3">{education.university}</h3>
-              <p className="pf-muted">{education.degree} / {education.location}</p>
-              <dl className="pf-facts">
-                <div><dt>Standing</dt><dd><b>{education.highlights[0]}</b>Current academic progression in the BS Computer Science program.</dd></div>
-                <div><dt>Recognition</dt><dd><b>{education.highlights[1]}</b>Academic recognition during the BS Computer Science program.</dd></div>
-                <div><dt>Societies</dt><dd><b>Debating Society / FPDC</b>Secretary General Debating Society and Deputy Director General Internals, FAST Parliamentary Debating Championship.</dd></div>
-              </dl>
-              <ul className="pf-tags">{education.coursework.map((course) => <li key={course}>{course}</li>)}</ul>
-            </div>
-          </article>
-          <article className="pf-entry">
-            <div className="pf-entry-meta"><span>A Levels</span></div>
-            <div className="pf-entry-main">
-              <h3 className="pf-h3">Beaconhouse Potohar Campus</h3>
-              <p className="pf-strong">3A* and 1A / SAT 1500</p>
-              <ul className="pf-inline-list">{aLevelSubjects.map((subject) => <li key={subject}>{subject}</li>)}</ul>
-            </div>
-          </article>
-          <article className="pf-entry">
-            <div className="pf-entry-meta"><span>GCSE O Levels</span></div>
-            <div className="pf-entry-main">
-              <h3 className="pf-h3">Beaconhouse Potohar Campus</h3>
-              <p className="pf-strong">10A*s</p>
-              <ul className="pf-inline-list">{oLevelSubjects.map((subject) => <li key={subject}>{subject}</li>)}</ul>
-            </div>
-          </article>
+      <section className="pf-band pf-band-dark pf-section" id="experience">
+        <div className="pf-container">
+          <SectionHeader kicker="Experience" title="Applied work in motion.">
+            From embedded systems and automation into agentic AI, data pipelines, and production coordination.
+          </SectionHeader>
+          <ol className="pf-timeline">
+            {experience.map((item, index) => {
+              const [title, company] = displayText(item.title).split(" - ");
+              const detail = experienceDetails[index];
+              return (
+                <li className="pf-role" data-reveal="" key={item.title}>
+                  <div className="pf-role-when">
+                    <span>{item.period}</span>
+                    {detail ? <span>{detail.location}</span> : null}
+                  </div>
+                  <div className="pf-role-who">
+                    {detail ? <p className="pf-eyebrow">{detail.focus}</p> : null}
+                    <h3 className="pf-title-lg">{company ?? item.title}</h3>
+                    <p className="pf-role-title">{title}</p>
+                  </div>
+                  <div className="pf-role-what">
+                    <ul className="pf-bullets">
+                      {(detail?.impact ?? [displayText(item.detail)]).map((impact) => <li key={impact}>{impact}</li>)}
+                    </ul>
+                    {detail ? <TagList items={detail.tags} variant="text" /> : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
         </div>
-      </Section>
+      </section>
 
-      <Section id="experience" number={sectionNumber("experience")} title="Experience">
-        <p className="pf-lead pf-section-intro">From embedded systems and automation into agentic AI, data pipelines, and production coordination.</p>
-        <div className="pf-entries">
-          {experience.map((item, index) => {
-            const [title, company] = displayText(item.title).split(" - ");
-            const detail = experienceDetails[index];
-            return (
-              <article className="pf-entry" key={item.title}>
-                <div className="pf-entry-meta">
-                  <span>{item.period}</span>
-                  {detail ? <span>{detail.location}</span> : null}
-                </div>
-                <div className="pf-entry-main">
-                  {detail ? <p className="pf-eyebrow">{detail.focus}</p> : null}
-                  <h3 className="pf-h3">{company ?? item.title}</h3>
-                  <p className="pf-strong">{title}</p>
-                  <ul className="pf-bullets">
-                    {(detail?.impact ?? [displayText(item.detail)]).map((impact) => <li key={impact}>{impact}</li>)}
-                  </ul>
-                  {detail ? <ul className="pf-inline-list pf-muted">{detail.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul> : null}
-                </div>
+      <section className="pf-band pf-band-gray pf-section" id="featured">
+        <div className="pf-container">
+          <SectionHeader kicker="Featured Projects" title="Production-facing case studies." />
+          <div className="pf-feature-grid">
+            {featuredProjects.map((project, index) => (
+              <FeaturedProjectTile index={index} key={project.id} onOpenPreview={() => setPreviewProject(project)} project={project} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="pf-band pf-band-light pf-section" id="skills">
+        <div className="pf-container">
+          <SectionHeader kicker="Skills" title="Grouped capabilities." />
+          <div className="pf-skill-grid">
+            {skills.map((group, index) => (
+              <article className="pf-skill" data-reveal="" key={group.category} style={revealDelay(index % 3)}>
+                <h3 className="pf-title-md">{group.category}</h3>
+                <TagList items={group.items} />
               </article>
-            );
-          })}
+            ))}
+          </div>
         </div>
-      </Section>
+      </section>
 
-      <Section id="featured" number={sectionNumber("featured")} title="Featured Projects">
-        <div className="pf-card-grid">
-          {featuredProjects.map((project) => (
-            <FeaturedProjectCard key={project.id} onOpenPreview={() => setPreviewProject(project)} project={project} />
-          ))}
+      <section className="pf-band pf-band-gray pf-section" id="projects-preview">
+        <div className="pf-container">
+          <SectionHeader kicker="All Projects" title="A catalog before the archive.">
+            {projects.length} projects across AI/ML, computer vision, RAG, agentic workflows, backend engineering, DevOps, and data science.
+          </SectionHeader>
+          <div className="pf-thumb-grid">
+            {archivePreview.map((project, index) => (
+              <ProjectThumb index={index} key={project.id} onOpenPreview={() => setPreviewProject(project)} project={project} />
+            ))}
+          </div>
+          <div className="pf-center" data-reveal="">
+            <button className="pf-btn" onClick={() => onNavigate("/projects")} type="button">View All Projects</button>
+          </div>
         </div>
-      </Section>
+      </section>
 
-      <Section id="skills" number={sectionNumber("skills")} title="Skills">
-        <dl className="pf-skills">
-          {skills.map((group) => (
-            <div key={group.category}>
-              <dt>{group.category}</dt>
-              <dd><ul className="pf-inline-list">{group.items.map((item) => <li key={item}>{item}</li>)}</ul></dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-
-      <Section id="projects-preview" number={sectionNumber("projects-preview")} title="All Projects">
-        <ul className="pf-rows">
-          {previewProjects.map((project) => (
-            <li key={project.id}>
-              <button onClick={() => setPreviewProject(project)} type="button">
-                <span className="pf-row-title">{project.title}</span>
-                <span className="pf-row-meta">{project.tags.slice(0, 3).join(" / ")}</span>
-                <ArrowRight aria-hidden="true" className="pf-link-arrow" size={18} />
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="pf-actions">
-          <button className="pf-btn pf-btn-primary" onClick={() => onNavigate("/projects")} type="button">
-            View All Projects <ArrowRight aria-hidden="true" size={17} />
-          </button>
+      <section className="pf-band pf-band-dark pf-section" id="honors">
+        <div className="pf-container">
+          <SectionHeader kicker="Leadership and Honors" title="Signals beyond repositories." />
+          <HonorsGallery />
         </div>
-      </Section>
-
-      <Section id="honors" number={sectionNumber("honors")} title="Leadership and Honors">
-        <HonorsGallery />
-      </Section>
+      </section>
 
       <ProfessionalFooter copyEmail={copyEmail} copyStatus={copyStatus} onNavigate={onNavigate} onSectionLink={scrollToSection} />
       <ProjectPreviewDialog onClose={() => setPreviewProject(null)} project={previewProject} />

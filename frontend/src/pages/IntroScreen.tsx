@@ -1,11 +1,17 @@
-import type { CSSProperties, PointerEvent } from "react";
-import { useRef, useState } from "react";
-import { ArrowRight, BriefcaseBusiness, DoorOpen, Moon, Sun } from "lucide-react";
-import { useProfessionalTheme } from "../hooks/useProfessionalTheme";
+/**
+ * Module: IntroScreen.tsx
+ * Description: Landing page. Lets the visitor choose between the professional
+ * portfolio and the interactive room.
+ */
+import type { CSSProperties } from "react";
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { prefersReducedMotion } from "../hooks/useMotion";
 
 type PortfolioRoute = "/" | "/professional" | "/room";
 type PortfolioMode = "professional" | "room";
-type TransitionMode = "professional" | "room" | null;
+
+const delay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
 
 export function IntroScreen({
   lastMode,
@@ -14,122 +20,53 @@ export function IntroScreen({
   lastMode: PortfolioMode | null;
   onNavigate: (path: PortfolioRoute) => void;
 }) {
-  const pageRef = useRef<HTMLElement | null>(null);
-  const [hoveredMode, setHoveredMode] = useState<PortfolioMode | null>(null);
-  const [transitionMode, setTransitionMode] = useState<TransitionMode>(null);
-  const { theme, toggleTheme } = useProfessionalTheme();
+  const [motionEnabled] = useState(() => !prefersReducedMotion());
   const continueLabel = lastMode === "room" ? "Continue Interactive Portfolio" : "Continue Professional Portfolio";
-
-  function handlePointerMove(event: PointerEvent<HTMLElement>) {
-    if (!pageRef.current || window.matchMedia("(pointer: coarse)").matches) return;
-    const rect = pageRef.current.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-    pageRef.current.style.setProperty("--ix", x.toFixed(3));
-    pageRef.current.style.setProperty("--iy", y.toFixed(3));
-  }
-
-  function enterMode(mode: PortfolioMode) {
-    setTransitionMode(mode);
-    window.setTimeout(() => onNavigate(mode === "room" ? "/room" : "/professional"), 420);
-  }
+  const enterMode = (mode: PortfolioMode) => onNavigate(mode === "room" ? "/room" : "/professional");
 
   return (
-    <main
-      className={`intro-page dream-gateway editorial-intro ${hoveredMode ? `hover-${hoveredMode}` : ""} ${transitionMode ? `intro-transitioning transition-${transitionMode}` : ""}`}
-      data-theme={theme}
-      onPointerMove={handlePointerMove}
-      ref={pageRef}
-    >
-      <div className="dream-grain" />
-      <div className="dream-fog" />
-      <div className="room-silhouette" aria-hidden="true">
-        <span className="silhouette-floor" />
-        <span className="silhouette-door" />
-        <span className="silhouette-light" />
-      </div>
-      <div className="intro-dust" aria-hidden="true">
-        {Array.from({ length: 38 }).map((_, index) => (
-          <span
-            key={index}
-            style={{
-              "--x": `${(index * 29) % 100}%`,
-              "--y": `${(index * 47) % 100}%`,
-              "--s": `${1 + (index % 5) * 0.35}px`,
-              "--d": `${22 + (index % 8) * 3}s`,
-              "--delay": `${index * -0.58}s`,
-              "--a": `${0.12 + (index % 5) * 0.04}`,
-            } as CSSProperties}
-          />
-        ))}
-      </div>
-
-      <button className="intro-theme-toggle" onClick={toggleTheme} type="button" aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>
-        {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-        <span>{theme === "dark" ? "Light" : "Dark"}</span>
-      </button>
-
-      <section className="gateway-shell" aria-labelledby="intro-title">
-        <div className="gateway-heading">
-          <p>Ayaan Khan</p>
-          <h1 id="intro-title">AI & Software Engineer</h1>
-          <div className="gateway-lines" aria-label="Portfolio modes">
-            <span>There are two ways to explore this portfolio.</span>
-          </div>
+    <main className={`pf pf-band pf-band-dark pf-gateway ${motionEnabled ? "pf-motion" : ""}`}>
+      <section aria-labelledby="intro-title" className="pf-container pf-gateway-main">
+        <div className="pf-gateway-heading">
+          <p className="pf-hero-eyebrow pf-enter" style={delay(100)}>Ayaan Khan</p>
+          <h1 className="pf-gateway-title pf-enter" id="intro-title" style={delay(200)}>AI & Software Engineer</h1>
+          <p className="pf-hero-lede pf-enter" style={delay(300)}>There are two ways to explore this portfolio.</p>
         </div>
 
-        <div className="choice-caption-row" aria-hidden="true">
-          <span>One is built for clarity.</span>
-          <span>One is built for curiosity.</span>
-        </div>
-
-        <div className="gateway-options" aria-label="Choose portfolio experience">
-          <button
-            className="gateway-option option-professional"
-            onBlur={() => setHoveredMode(null)}
-            onClick={() => enterMode("professional")}
-            onFocus={() => setHoveredMode("professional")}
-            onMouseEnter={() => setHoveredMode("professional")}
-            onMouseLeave={() => setHoveredMode(null)}
-            type="button"
-          >
-            <span className="option-index">01</span>
-            <span className="option-icon"><BriefcaseBusiness size={18} /></span>
-            <span className="option-copy">
-              <b>Professional Portfolio</b>
-              <small>Structured, technical, recruiter-focused.</small>
+        <div aria-label="Choose portfolio experience" className="pf-gateway-options">
+          <button className="pf-gateway-card pf-enter" onClick={() => enterMode("professional")} style={delay(420)} type="button">
+            <span className="pf-gateway-copy">
+              <span className="pf-eyebrow">One is built for clarity.</span>
+              <span className="pf-gateway-card-title">Professional Portfolio</span>
+              <span className="pf-gateway-card-text">Structured, technical, recruiter-focused.</span>
+              <span className="pf-link" aria-hidden="true">Enter<ChevronRight size={16} strokeWidth={2.25} /></span>
             </span>
-            <ArrowRight className="option-arrow" size={17} />
+            <span className="pf-gateway-media pf-gateway-media-photo">
+              <img alt="" src="/assets/media/portrait.jpg" />
+            </span>
           </button>
 
-          <button
-            className="gateway-option option-room"
-            onBlur={() => setHoveredMode(null)}
-            onClick={() => enterMode("room")}
-            onFocus={() => setHoveredMode("room")}
-            onMouseEnter={() => setHoveredMode("room")}
-            onMouseLeave={() => setHoveredMode(null)}
-            type="button"
-          >
-            <span className="option-index">02</span>
-            <span className="option-icon"><DoorOpen size={18} /></span>
-            <span className="option-copy">
-              <b>Interactive Portfolio</b>
-              <small>Enter Ayaan&apos;s Room, the playable portfolio.</small>
+          <button className="pf-gateway-card pf-gateway-card-light pf-enter" onClick={() => enterMode("room")} style={delay(540)} type="button">
+            <span className="pf-gateway-copy">
+              <span className="pf-eyebrow">One is built for curiosity.</span>
+              <span className="pf-gateway-card-title">Interactive Portfolio</span>
+              <span className="pf-gateway-card-text">Enter Ayaan&apos;s Room, the playable portfolio.</span>
+              <span className="pf-link" aria-hidden="true">Play<ChevronRight size={16} strokeWidth={2.25} /></span>
             </span>
-            <ArrowRight className="option-arrow" size={17} />
+            <span className="pf-gateway-media pf-gateway-media-room">
+              <img alt="" src="/assets/media/room-preview.png" />
+            </span>
           </button>
         </div>
 
         {lastMode ? (
-          <button className="gateway-continue" onClick={() => enterMode(lastMode)} type="button">
-            {continueLabel}
-            <ArrowRight size={15} />
-          </button>
+          <div className="pf-center pf-enter" style={delay(680)}>
+            <button className="pf-link" onClick={() => enterMode(lastMode)} type="button">
+              {continueLabel}<ChevronRight aria-hidden="true" size={16} strokeWidth={2.25} />
+            </button>
+          </div>
         ) : null}
       </section>
-
-      <div className="gateway-transition" aria-hidden="true" />
     </main>
   );
 }

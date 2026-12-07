@@ -1,54 +1,79 @@
 /**
  * Module: ProjectComponents.tsx
- * Description: Project media, links, cards, and the preview dialog used by the
+ * Description: Project media, tiles, links, and the preview dialog used by the
  * professional home page and the project archive page.
  */
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef } from "react";
-import { ExternalLink, Github, X } from "lucide-react";
+import { ExternalLink, Github, Play, X } from "lucide-react";
+import { prefersReducedMotion } from "../../hooks/useMotion";
 import type { Project } from "../../types";
+import { TextLink } from "./ProfessionalChrome";
 
-export function ProjectLinks({ project }: { project: Project }) {
-  if (!project.github_url && !project.live_demo_url && !project.demo_video_url) return null;
+/**
+ * Muted looping video that plays only while on screen and stays paused for users
+ * who prefer reduced motion. `#t=0.1` makes browsers paint the first frame early.
+ */
+export function AutoVideo({ className, label, src }: { className?: string; label?: string; src: string }) {
+  const ref = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || prefersReducedMotion() || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          video.play().catch(() => {
+            // Autoplay can be refused (for example in data-saver mode); the first frame stays visible.
+          });
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  return <video aria-label={label} className={className} loop muted playsInline preload="metadata" ref={ref} src={`${src}#t=0.1`} />;
+}
+
+export function projectImage(project: Project): string | undefined {
+  return project.screenshots[0];
+}
+
+/** Media frame for a project. `prefer` chooses between the demo video and the screenshot. */
+export function ProjectMedia({ prefer = "video", project }: { prefer?: "video" | "image"; project: Project }) {
+  const image = projectImage(project);
+  const video = project.demo_video_url;
+  const useVideo = Boolean(video) && (prefer === "video" || !image);
+
+  if (useVideo && video) return <AutoVideo className="pf-media-el pf-media-cover" label={`${project.title} demo`} src={video} />;
+  if (image) return <img alt="" className="pf-media-el" loading="lazy" src={image} />;
+  return <span className="pf-media-empty">{project.title}</span>;
+}
+
+export function ProjectLinks({ onPreview, project }: { onPreview?: () => void; project: Project }) {
   return (
-    <div className="pf-project-links">
-      {project.github_url ? <a href={project.github_url} rel="noreferrer" target="_blank"><Github aria-hidden="true" size={15} />GitHub</a> : null}
-      {project.live_demo_url ? <a href={project.live_demo_url} rel="noreferrer" target="_blank"><ExternalLink aria-hidden="true" size={15} />Live</a> : null}
-      {project.demo_video_url ? <a href={project.demo_video_url} rel="noreferrer" target="_blank"><ExternalLink aria-hidden="true" size={15} />Demo</a> : null}
+    <div className="pf-link-row">
+      {onPreview ? <TextLink onClick={onPreview}>Preview</TextLink> : null}
+      {project.github_url ? <TextLink href={project.github_url}>GitHub</TextLink> : null}
+      {project.live_demo_url ? <TextLink href={project.live_demo_url}>Live</TextLink> : null}
+      {project.demo_video_url ? <TextLink href={project.demo_video_url}>Demo</TextLink> : null}
     </div>
   );
 }
 
-export function TagList({ items }: { items: readonly string[] }) {
+export function TagList({ items, variant = "chip" }: { items: readonly string[]; variant?: "chip" | "text" }) {
   return (
-    <ul className="pf-tags">
+    <ul className={variant === "chip" ? "pf-chips" : "pf-dot-list"}>
       {items.map((item) => <li key={item}>{item}</li>)}
     </ul>
   );
 }
 
-/** Project thumbnail. Clicking it opens the preview dialog. */
-export function ProjectMedia({ onOpenPreview, project }: { onOpenPreview: () => void; project: Project }) {
-  const mediaSrc = project.demo_video_url || project.screenshots[0];
-  if (!mediaSrc) {
-    return (
-      <div className="pf-media pf-media-empty" aria-hidden="true">
-        <span>{project.title}</span>
-      </div>
-    );
-  }
-  return (
-    <button aria-label={`Open ${project.title} preview`} className="pf-media" onClick={onOpenPreview} type="button">
-      {project.demo_video_url ? (
-        <video autoPlay loop muted playsInline preload="metadata" src={mediaSrc} />
-      ) : (
-        <img alt="" loading="lazy" src={mediaSrc} />
-      )}
-    </button>
-  );
-}
-
-export function FeaturedProjectCard({ onOpenPreview, project }: { onOpenPreview: () => void; project: Project }) {
+export function FeaturedProjectTile({ index, onOpenPreview, project }: { index: number; onOpenPreview: () => void; project: Project }) {
   const isDevOpsCaseStudy = project.id === "event-booking-microservices";
   const description = isDevOpsCaseStudy
     ? "DevOps-focused AWS event platform covering service containerization, cloud deployment, Kubernetes delivery, GitOps automation, infrastructure provisioning, and observability."
@@ -58,25 +83,38 @@ export function FeaturedProjectCard({ onOpenPreview, project }: { onOpenPreview:
     : project.technologies.slice(0, 6);
 
   return (
-    <article className="pf-card">
-      <ProjectMedia onOpenPreview={onOpenPreview} project={project} />
-      <div className="pf-card-body">
+    <article className="pf-tile pf-feature-tile" data-reveal="" style={{ "--reveal-delay": `${(index % 2) * 120}ms` } as CSSProperties}>
+      <div className="pf-feature-copy">
         <p className="pf-eyebrow">{project.tags.slice(0, 2).join(" / ")}</p>
-        <h3 className="pf-h3">{project.title}</h3>
-        <p>{description}</p>
-        <p className="pf-muted pf-small">{project.role}</p>
-        <TagList items={technologies} />
-        <ProjectLinks project={project} />
+        <h3 className="pf-tile-title">{project.title}</h3>
+        <p className="pf-tile-text">{description}</p>
+        <p className="pf-meta">{project.role}</p>
+        <TagList items={technologies} variant="text" />
+        <ProjectLinks onPreview={onOpenPreview} project={project} />
       </div>
+      <button aria-label={`Open ${project.title} preview`} className="pf-media pf-feature-media" onClick={onOpenPreview} type="button">
+        <ProjectMedia prefer="image" project={project} />
+      </button>
     </article>
+  );
+}
+
+/** Compact clickable project thumbnail. */
+export function ProjectThumb({ index, onOpenPreview, project }: { index: number; onOpenPreview: () => void; project: Project }) {
+  return (
+    <button className="pf-thumb" data-reveal="" onClick={onOpenPreview} style={{ "--reveal-delay": `${(index % 3) * 90}ms` } as CSSProperties} type="button">
+      <span className="pf-media pf-thumb-media"><ProjectMedia prefer="image" project={project} /></span>
+      <span className="pf-thumb-title">{project.title}</span>
+      <span className="pf-thumb-meta">{project.tags.slice(0, 3).join(" / ")}</span>
+    </button>
   );
 }
 
 /**
  * Modal dialog with backdrop click, Escape key, and close button dismissal.
- * Body scrolling is locked while it is open.
+ * Body scrolling is locked while it is open and focus returns afterwards.
  */
-export function Dialog({ children, label, onClose, title }: { children: ReactNode; label: string; onClose: () => void; title: string }) {
+export function Dialog({ children, label, media, onClose, title }: { children: ReactNode; label: string; media?: ReactNode; onClose: () => void; title: string }) {
   const closeRef = useRef<HTMLButtonElement | null>(null);
   // Parents pass inline callbacks; a ref keeps the mount effect from re-running on every render.
   const onCloseRef = useRef(onClose);
@@ -86,13 +124,12 @@ export function Dialog({ children, label, onClose, title }: { children: ReactNod
     const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", handleKeyDown);
-
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
@@ -102,17 +139,16 @@ export function Dialog({ children, label, onClose, title }: { children: ReactNod
 
   return (
     <div className="pf-dialog-backdrop" onClick={onClose} role="presentation">
-      <div aria-label={`${title} preview`} aria-modal="true" className="pf-dialog" onClick={(event) => event.stopPropagation()} role="dialog">
-        <header className="pf-dialog-head">
-          <div>
-            <p className="pf-eyebrow">{label}</p>
-            <h2 className="pf-h3">{title}</h2>
-          </div>
-          <button aria-label="Close preview" className="pf-icon-btn" onClick={onClose} ref={closeRef} type="button">
-            <X size={18} />
-          </button>
-        </header>
-        <div className="pf-dialog-body">{children}</div>
+      <div aria-label={`${title} preview`} aria-modal="true" className="pf-dialog pf-band-light" onClick={(event) => event.stopPropagation()} role="dialog">
+        <button aria-label="Close preview" className="pf-dialog-close" onClick={onClose} ref={closeRef} type="button">
+          <X size={18} />
+        </button>
+        {media ? <div className="pf-dialog-media">{media}</div> : null}
+        <div className="pf-dialog-body">
+          <p className="pf-eyebrow">{label}</p>
+          <h2 className="pf-tile-title">{title}</h2>
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -120,21 +156,22 @@ export function Dialog({ children, label, onClose, title }: { children: ReactNod
 
 export function ProjectPreviewDialog({ onClose, project }: { onClose: () => void; project: Project | null }) {
   if (!project) return null;
-  const mediaSrc = project.demo_video_url || project.screenshots[0];
+  const media = project.demo_video_url
+    ? <video autoPlay controls loop muted playsInline preload="metadata" src={project.demo_video_url} />
+    : project.screenshots[0]
+      ? <img alt={project.title} src={project.screenshots[0]} />
+      : null;
 
   return (
-    <Dialog label="Project preview" onClose={onClose} title={project.title}>
-      {mediaSrc ? (
-        project.demo_video_url ? (
-          <video autoPlay className="pf-dialog-media" controls loop muted playsInline preload="metadata" src={mediaSrc} />
-        ) : (
-          <img alt={project.title} className="pf-dialog-media" src={mediaSrc} />
-        )
-      ) : null}
-      <p>{project.short_description}</p>
-      <p><b>Role:</b> {project.role}</p>
+    <Dialog label="Project preview" media={media} onClose={onClose} title={project.title}>
+      <p className="pf-tile-text">{project.short_description}</p>
+      <p className="pf-meta"><b>Role:</b> {project.role}</p>
       <TagList items={project.technologies} />
-      <ProjectLinks project={project} />
+      <div className="pf-link-row">
+        {project.github_url ? <a className="pf-link" href={project.github_url} rel="noreferrer" target="_blank"><Github aria-hidden="true" size={16} />GitHub</a> : null}
+        {project.live_demo_url ? <a className="pf-link" href={project.live_demo_url} rel="noreferrer" target="_blank"><ExternalLink aria-hidden="true" size={16} />Live</a> : null}
+        {project.demo_video_url ? <a className="pf-link" href={project.demo_video_url} rel="noreferrer" target="_blank"><Play aria-hidden="true" size={16} />Demo</a> : null}
+      </div>
     </Dialog>
   );
 }

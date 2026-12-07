@@ -1,9 +1,10 @@
 /**
  * Module: HonorsGallery.tsx
- * Description: Leadership and honors cards with manual image stepping and a preview dialog.
+ * Description: Leadership and honors tiles with cross-fading image stepping and a preview dialog.
  */
+import type { CSSProperties } from "react";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { mediaItems } from "../../data/media";
 import type { MediaItem } from "../../types";
 import { Dialog } from "./ProjectComponents";
@@ -20,53 +21,54 @@ export function HonorsGallery() {
   return (
     <>
       <div className="pf-honors">
-        {mediaItems.map((item) => <HonorCard item={item} key={item.id} onPreview={setPreview} />)}
+        {mediaItems.map((item, index) => <HonorTile index={index} item={item} key={item.id} onPreview={setPreview} />)}
       </div>
       {preview ? (
-        <Dialog label="Honor preview" onClose={() => setPreview(null)} title={preview.title}>
-          <img alt={preview.title} className="pf-dialog-media" src={preview.src} />
-          <p>{preview.description}</p>
+        <Dialog label="Honor preview" media={<img alt={preview.title} src={preview.src} />} onClose={() => setPreview(null)} title={preview.title}>
+          <p className="pf-tile-text">{preview.description}</p>
         </Dialog>
       ) : null}
     </>
   );
 }
 
-function HonorCard({ item, onPreview }: { item: MediaItem; onPreview: (preview: HonorPreview) => void }) {
-  const mediaSources = item.gallery?.length ? item.gallery : item.url ? [item.url] : [];
-  const [activeIndex, setActiveIndex] = useState(0);
-  const count = mediaSources.length;
-  const activeMedia = mediaSources[activeIndex % Math.max(count, 1)];
-  const step = (direction: -1 | 1) => setActiveIndex((current) => (current + direction + count) % count);
+function HonorTile({ index, item, onPreview }: { index: number; item: MediaItem; onPreview: (preview: HonorPreview) => void }) {
+  const sources = item.gallery?.length ? item.gallery : item.url ? [item.url] : [];
+  const [active, setActive] = useState(0);
+  const count = sources.length;
+  const step = (direction: -1 | 1) => setActive((current) => (current + direction + count) % count);
 
   return (
-    <article className="pf-honor">
-      <div className="pf-honor-frame">
-        {activeMedia ? (
+    <article className="pf-tile pf-honor" data-reveal="" style={{ "--reveal-delay": `${index * 110}ms` } as CSSProperties}>
+      <div className="pf-honor-media">
+        {sources.map((src, sourceIndex) => (
           <button
-            aria-label={`Open ${item.title} image`}
-            className="pf-media pf-media-contain"
-            onClick={() => onPreview({ description: item.description, src: activeMedia, title: item.title })}
+            aria-hidden={sourceIndex !== active}
+            aria-label={`Open ${item.title} image ${sourceIndex + 1}`}
+            className={`pf-honor-slide ${sourceIndex === active ? "is-active" : ""}`}
+            key={src}
+            onClick={() => onPreview({ description: item.description, src, title: item.title })}
+            tabIndex={sourceIndex === active ? 0 : -1}
             type="button"
           >
-            <img alt={item.title} loading="lazy" src={activeMedia} />
+            <img alt={item.title} loading="lazy" src={src} />
           </button>
-        ) : (
-          <div className="pf-media pf-media-empty" aria-hidden="true"><span>{item.title}</span></div>
-        )}
-      </div>
-      {count > 1 ? (
-        <div className="pf-honor-controls">
-          <span className="pf-muted pf-small">{activeIndex + 1} / {count}</span>
-          <div>
-            <button aria-label={`Previous image for ${item.title}`} className="pf-icon-btn" onClick={() => step(-1)} type="button"><ArrowLeft size={16} /></button>
-            <button aria-label={`Next image for ${item.title}`} className="pf-icon-btn" onClick={() => step(1)} type="button"><ArrowRight size={16} /></button>
+        ))}
+        {count > 1 ? (
+          <div className="pf-honor-controls">
+            <button aria-label={`Previous image for ${item.title}`} onClick={() => step(-1)} type="button"><ChevronLeft size={18} /></button>
+            <span aria-hidden="true" className="pf-dots">
+              {sources.map((src, dotIndex) => <i className={dotIndex === active ? "is-active" : ""} key={src} />)}
+            </span>
+            <button aria-label={`Next image for ${item.title}`} onClick={() => step(1)} type="button"><ChevronRight size={18} /></button>
           </div>
-        </div>
-      ) : null}
-      <p className="pf-eyebrow">{item.type}</p>
-      <h3 className="pf-h3">{item.title}</h3>
-      <p className="pf-muted">{item.description}</p>
+        ) : null}
+      </div>
+      <div className="pf-honor-copy">
+        <p className="pf-eyebrow">{item.type}</p>
+        <h3 className="pf-title-md">{item.title}</h3>
+        <p className="pf-tile-text">{item.description}</p>
+      </div>
     </article>
   );
 }
