@@ -6,6 +6,8 @@
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { ResumePaper } from "../components/professional/ResumePaper";
+import { SmartImage } from "../components/professional/SmartImage";
 import { prefersReducedMotion } from "../hooks/useMotion";
 
 type PortfolioRoute = "/" | "/professional" | "/room";
@@ -41,8 +43,8 @@ export function IntroScreen({
               <span className="pf-gateway-card-text">Structured, technical, recruiter-focused.</span>
               <span className="pf-link" aria-hidden="true">Enter<ChevronRight size={16} strokeWidth={2.25} /></span>
             </span>
-            <span className="pf-gateway-media pf-gateway-media-photo">
-              <img alt="" src="/media/portrait.jpg" />
+            <span aria-hidden="true" className="pf-gateway-media pf-gateway-media-paper">
+              <ResumePaper compact />
             </span>
           </button>
 
@@ -54,7 +56,7 @@ export function IntroScreen({
               <span className="pf-link" aria-hidden="true">Play<ChevronRight size={16} strokeWidth={2.25} /></span>
             </span>
             <span className="pf-gateway-media pf-gateway-media-room">
-              <img alt="" src="/media/room-preview.png" />
+              <SmartImage alt="" fallback="Ayaan's Room" priority src="/media/room-preview.png" />
             </span>
           </button>
         </div>

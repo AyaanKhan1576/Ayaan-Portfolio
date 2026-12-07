@@ -1,5 +1,10 @@
 export const experience = [
   {
+    period: "Nov 2026 - Present",
+    title: "Software Engineer - Knowledge Systems & Practices",
+    detail: "Fixed 181 audit findings in the first month, including 95 across school finance and payroll workflows; cut median staff dashboard read latency by 55%; consolidated 153 duplicated API response definitions into shared contracts; hardened 15 scheduled background jobs; and strengthened role- and campus-based access controls.",
+  },
+  {
     period: "Apr 2026 - Present",
     title: "Project Associate - Kodifly",
     detail: "Improved cross-team coordination through Jira workflow management, project documentation, PRDs, UATs, training manuals, technical reports, and structured software/hardware requirements.",

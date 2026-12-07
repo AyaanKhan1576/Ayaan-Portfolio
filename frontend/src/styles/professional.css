@@ -725,8 +725,37 @@
   gap: clamp(16px, 2vw, 24px);
 }
 
-.pf-duo-tight {
+.pf-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
   margin-top: clamp(16px, 2vw, 24px);
+}
+
+/* ---------- Images ---------- */
+
+/* Images stay invisible until decoded, then fade in over the tile's neutral background. */
+.pf img[data-loaded="false"] {
+  opacity: 0;
+}
+
+.pf img[data-loaded="true"] {
+  animation: pf-fade 0.6s ease both;
+}
+
+/* Shown when no source loads: a quiet label instead of a broken-image icon. */
+.pf-img-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--media, #f5f5f7);
+  color: var(--text-3, #86868b);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
 }
 
 /* ---------- About ---------- */
@@ -740,6 +769,7 @@
 }
 
 .pf-portrait {
+  position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: var(--radius-tile);
@@ -786,10 +816,6 @@
   font-size: 1.0625rem;
 }
 
-.pf-resume-tile {
-  padding-bottom: 0;
-}
-
 .pf-resume-tile .pf-tile-text {
   margin: 14px 0 28px;
 }
@@ -797,16 +823,24 @@
 .pf-paper {
   display: grid;
   gap: 2px;
-  margin-top: clamp(36px, 5vw, 56px);
-  margin-bottom: -48px;
-  padding: clamp(24px, 3vw, 36px) clamp(24px, 3vw, 36px) 64px;
-  border-radius: 16px 16px 0 0;
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: 16px;
   background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 24px 48px -24px rgba(0, 0, 0, 0.5);
   color: #3a3a3c;
   font-size: 0.8125rem;
   line-height: 1.55;
-  transform: translate3d(0, 16px, 0);
+  text-align: left;
   transition: transform 0.9s var(--ease);
+}
+
+.pf-resume-tile .pf-paper {
+  margin-top: auto;
+}
+
+/* Pushes the sheet to the bottom of the tile while keeping a minimum gap above it. */
+.pf-resume-tile .pf-button-row {
+  margin-bottom: clamp(36px, 5vw, 56px);
 }
 
 .pf-paper-name {
@@ -830,8 +864,9 @@
 }
 
 @media (hover: hover) {
-  .pf-resume-tile:hover .pf-paper {
-    transform: translate3d(0, 0, 0);
+  .pf-resume-tile:hover .pf-paper,
+  .pf-gateway-card:hover .pf-paper {
+    transform: translate3d(0, -6px, 0);
   }
 }
 
@@ -851,8 +886,13 @@
 
 .pf-edu-head > div {
   display: grid;
+  flex: 1 1 520px;
   gap: 10px;
-  max-width: 30ch;
+}
+
+/* Long institution name: wide measure so it reads in two or three lines, not a column. */
+.pf-edu-head .pf-tile-title {
+  max-width: 26ch;
 }
 
 .pf-edu-period {
@@ -896,6 +936,32 @@
   letter-spacing: -0.025em;
 }
 
+.pf-stats dd .pf-stat-figure {
+  margin-bottom: 6px;
+  font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.pf-edu-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 32px clamp(32px, 5vw, 72px);
+}
+
+.pf-edu-foot .pf-eyebrow {
+  margin-bottom: 14px;
+}
+
+.pf-plain-list {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 .pf-edu-school {
   display: flex;
   flex-direction: column;
@@ -924,6 +990,33 @@
 
 .pf-edu-school .pf-title-md {
   margin: clamp(32px, 4vw, 48px) 0 10px;
+}
+
+/* Capped in px because the container stops growing at --max; keeps each figure on one line. */
+.pf-trio .pf-big-figure {
+  font-size: clamp(2.25rem, 3.4vw, 2.875rem);
+  white-space: nowrap;
+}
+
+.pf-trio .pf-figure-sub {
+  font-size: 1.125rem;
+}
+
+.pf-cert .pf-meta + .pf-meta {
+  margin-top: 4px;
+}
+
+.pf-credential {
+  display: grid;
+  gap: 2px;
+}
+
+.pf-credential span:last-child {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Experience ---------- */
@@ -1016,6 +1109,24 @@
 
 .pf-skill .pf-title-md {
   margin-bottom: 18px;
+}
+
+.pf-skills-tile {
+  padding: clamp(32px, 4.5vw, 56px);
+}
+
+.pf-skills-tile .pf-skill {
+  padding-top: 24px;
+}
+
+/* Secondary heading inside the merged projects and skills section. */
+.pf-subsection-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin: clamp(80px, 10vw, 128px) 0 clamp(28px, 3.5vw, 40px);
 }
 
 /* ---------- Project thumbnails ---------- */
@@ -1594,10 +1705,16 @@
   transition: transform 1.4s var(--ease);
 }
 
-.pf-gateway-media-photo img {
-  object-position: center 18%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 28%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 28%);
+.pf-gateway-media-paper {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 clamp(28px, 3.6vw, 44px) clamp(28px, 3.6vw, 44px);
+}
+
+.pf-gateway-media-paper .pf-paper {
+  width: 100%;
+  max-width: 440px;
 }
 
 .pf-gateway-media-room img {
@@ -1627,6 +1744,14 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .pf-trio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pf-cert {
+    grid-column: 1 / -1;
+  }
+
   .pf-role {
     grid-template-columns: minmax(140px, 1fr) minmax(0, 3fr);
   }
@@ -1640,7 +1765,8 @@
   .pf-duo,
   .pf-feature-grid,
   .pf-gateway-options,
-  .pf-about-grid {
+  .pf-about-grid,
+  .pf-edu-foot {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1672,6 +1798,11 @@
   .pf-gateway-media {
     flex: none;
     height: clamp(220px, 56vw, 380px);
+  }
+
+  /* The resume sheet sizes itself; a fixed height would clip it. */
+  .pf-gateway-media-paper {
+    height: auto;
   }
 }
 
@@ -1720,7 +1851,8 @@
   }
 
   .pf-skill-grid,
-  .pf-archive-grid {
+  .pf-archive-grid,
+  .pf-trio {
     grid-template-columns: minmax(0, 1fr);
   }
 

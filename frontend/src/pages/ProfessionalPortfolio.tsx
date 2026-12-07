@@ -17,8 +17,10 @@ import {
 } from "../components/professional/ProfessionalChrome";
 import { HonorsGallery } from "../components/professional/HonorsGallery";
 import { AutoVideo, FeaturedProjectTile, ProjectPreviewDialog, ProjectThumb, TagList } from "../components/professional/ProjectComponents";
+import { ResumePaper } from "../components/professional/ResumePaper";
+import { SmartImage } from "../components/professional/SmartImage";
 import { config } from "../config";
-import { education } from "../data/education";
+import { certifications, education } from "../data/education";
 import { experience } from "../data/experience";
 import { projects } from "../data/projects";
 import { skills } from "../data/skills";
@@ -33,7 +35,7 @@ export type { PortfolioRoute } from "../components/professional/ProfessionalChro
 
 const featuredIds = ["pose2play", "financial-sentiment-rag", "event-booking-microservices", "synthetic-music-detector"];
 const showcaseId = "pose2play";
-const ARCHIVE_PREVIEW_COUNT = 6;
+const ARCHIVE_PREVIEW_COUNT = 3;
 
 const oLevelSubjects = ["Mathematics", "Additional Mathematics", "Physics", "Chemistry", "Biology", "English", "Urdu", "Pakistan Studies", "Islamiat", "Global Perspectives"];
 const aLevelSubjects = ["A*: Physics", "A*: Mathematics", "A*: Biology", "A: Chemistry", "SAT: 790 Math / 710 English"];
@@ -45,33 +47,45 @@ type ExperienceDetail = {
   tags: string[];
 };
 
-// Curated per-role detail, indexed in the same order as data/experience.ts.
-const experienceDetails: ExperienceDetail[] = [
-  {
+// Curated per-role detail, keyed by the role title in data/experience.ts.
+const experienceDetails: Record<string, ExperienceDetail> = {
+  "Software Engineer - Knowledge Systems & Practices": {
+    focus: "Software engineering",
+    impact: [
+      "Implemented code fixes for 181 audit findings in the first month, including 95 across school finance and payroll workflows such as payment reconciliation, refunds, and reversals.",
+      "Reduced median staff dashboard read latency by 55%, from 2.94 s to 1.31 s, by removing redundant database lookups (synthetic benchmark of 5,000 students over 12 months).",
+      "Consolidated 153 duplicated web and API response definitions into shared contracts, with an automated check that prevents duplication from returning.",
+      "Improved background-job reliability with bounded retries, overlap prevention, and database reconnection, plus error tracking and documented health checks for 15 scheduled jobs.",
+      "Strengthened role- and campus-based access controls and implemented approval workflows for personal data export and anonymization.",
+    ],
+    location: "Islamabad, on-site",
+    tags: ["Finance workflows", "Performance", "API contracts", "Background jobs", "Access control"],
+  },
+  "Project Associate - Kodifly": {
     focus: "Project management",
     impact: ["Structured Jira workflows, PRDs, UATs, and technical reports.", "Improved cross-team clarity across software and hardware requirements."],
     location: "Islamabad",
     tags: ["Jira", "PRDs", "UATs", "Project management"],
   },
-  {
+  "Data Analyst Intern - sïParadigm Diagnostic Informatics": {
     focus: "Data automation",
     impact: ["Automated preprocessing for 200+ GB of medical PDFs.", "Applied spaCy NER with 90%+ record linkage accuracy.", "Built QA tooling that reduced manual review by about 70%."],
     location: "Remote",
     tags: ["Python", "PostgreSQL", "spaCy NER", "Pandas"],
   },
-  {
+  "Agentic AI Intern - DreamAI Software": {
     focus: "Agentic AI",
     impact: ["Built a multi-agent weather chatbot with Google ADK and Gemini.", "Added evaluation loops with OpenAI Evals and Pydantic AI."],
     location: "Remote",
     tags: ["Google ADK", "Gemini API", "WeatherAPI", "OpenAI Evals"],
   },
-  {
+  "Software Development Intern - Teresol Pvt. Ltd.": {
     focus: "Systems programming",
     impact: ["Developed and debugged C/C++ modules for embedded Linux.", "Automated engineering workflows with Bash scripting."],
     location: "Islamabad",
     tags: ["C/C++", "Embedded Linux", "Bash", "Automation"],
   },
-];
+};
 
 export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: PortfolioRoute) => void }) {
   const pageRef = useRef<HTMLElement | null>(null);
@@ -104,7 +118,7 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
             <button className="pf-btn" onClick={() => onNavigate("/room")} type="button">
               <Gamepad2 aria-hidden="true" size={18} /> Enter Interactive Portfolio
             </button>
-            <TextLink onClick={() => scrollToSection("featured")}>Explore projects</TextLink>
+            <TextLink onClick={() => scrollToSection("work")}>Explore projects</TextLink>
           </div>
           <div className="pf-enter" style={revealDelay(5, 120)}>
             <SocialLinks copyEmail={copyEmail} copyStatus={copyStatus} />
@@ -136,10 +150,10 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
           </p>
           <div className="pf-about-grid">
             <figure className="pf-portrait" data-reveal="">
-              <img alt="Ayaan Khan" loading="lazy" src="/media/portrait.jpg" />
+              <SmartImage alt="Ayaan Khan" fallback="Ayaan Khan" src="/media/portrait.jpg" />
             </figure>
             <div className="pf-about-copy" data-reveal="" style={revealDelay(1, 140)}>
-              <p>Currently pursuing a BS in Computer Science at FAST NUCES, Class of 2026, I’ve worked on LLMs, RAG pipelines, AI agents, fullstack applications, cloud infrastructure, and real-time ML systems.</p>
+              <p>A Computer Science graduate of FAST NUCES, Class of 2026, and now a Software Engineer at Knowledge Systems &amp; Practices, I’ve worked on LLMs, RAG pipelines, AI agents, fullstack applications, cloud infrastructure, and real-time ML systems.</p>
               <p>I primarily work with Python and modern AI frameworks, with a strong C/C++ foundation and experience across Docker, Kubernetes, CI/CD, data pipelines, and backend system design.</p>
             </div>
           </div>
@@ -170,20 +184,7 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
               </button>
               <TextLink href={config.resumeFallbackUrl}>View Resume</TextLink>
             </div>
-            <div aria-label="Resume summary" className="pf-paper">
-              <p className="pf-paper-name">Ayaan Khan</p>
-              <p>AI & Software Engineer</p>
-              <p className="pf-paper-muted">LLMs / RAG / Computer Vision / AI Agents / Backend Systems</p>
-              <p className="pf-paper-label">Experience</p>
-              <p>Kodifly — Project Associate</p>
-              <p>sïParadigm — Data Analyst Intern</p>
-              <p>DreamAI Software — Agentic AI Intern</p>
-              <p>Teresol — Software Development Intern</p>
-              <p className="pf-paper-label">Education</p>
-              <p>FAST-NUCES — BS Computer Science</p>
-              <p className="pf-paper-label">Selected Systems</p>
-              <p>Pose2Play, Financial Sentiment RAG, Event Booking Microservices</p>
-            </div>
+            <ResumePaper />
           </article>
         </div>
       </section>
@@ -201,21 +202,49 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
               <p className="pf-edu-period">{education.period}</p>
             </div>
             <dl className="pf-stats">
-              <div><dt>Standing</dt><dd><b>{education.highlights[0]}</b>Current academic progression in the BS Computer Science program.</dd></div>
-              <div><dt>Recognition</dt><dd><b>{education.highlights[1]}</b>Academic recognition during the BS Computer Science program.</dd></div>
-              <div><dt>Societies</dt><dd><b>Debating Society / FPDC</b>Secretary General Debating Society and Deputy Director General Internals, FAST Parliamentary Debating Championship.</dd></div>
+              <div>
+                <dt>Cumulative GPA</dt>
+                <dd><b className="pf-stat-figure">{education.cgpa.value}</b>Out of {education.cgpa.scale}, {education.degree}.</dd>
+              </div>
+              {education.honors.map((honor) => (
+                <div key={honor.term}>
+                  <dt>{honor.title}, {honor.term}</dt>
+                  <dd><b className="pf-stat-figure">{honor.gpa}</b>{honor.semester} GPA, out of {education.cgpa.scale}.</dd>
+                </div>
+              ))}
             </dl>
-            <TagList items={education.coursework} />
+            <div className="pf-edu-foot">
+              <div>
+                <p className="pf-eyebrow">Activities and societies</p>
+                <ul className="pf-plain-list">
+                  {education.activities.map((activity) => <li key={activity}>{activity}</li>)}
+                </ul>
+              </div>
+              <div>
+                <p className="pf-eyebrow">Relevant coursework</p>
+                <TagList items={education.coursework} />
+              </div>
+            </div>
           </article>
-          <div className="pf-duo pf-duo-tight">
-            <article className="pf-tile pf-edu-school" data-reveal="">
+          <div className="pf-trio">
+            {certifications.map((certification) => (
+              <article className="pf-tile pf-edu-school pf-cert" data-reveal="" key={certification.credentialId}>
+                <p className="pf-eyebrow">Certification</p>
+                <p className="pf-big-figure">AWS</p>
+                <p className="pf-figure-sub">Certified Cloud Practitioner</p>
+                <h3 className="pf-title-md">{certification.issuer}</h3>
+                <p className="pf-meta">Issued {certification.issued} / Expires {certification.expires}</p>
+                <p className="pf-meta pf-credential"><span>Credential ID</span><span>{certification.credentialId}</span></p>
+              </article>
+            ))}
+            <article className="pf-tile pf-edu-school" data-reveal="" style={revealDelay(1, 140)}>
               <p className="pf-eyebrow">A Levels</p>
               <p className="pf-big-figure">3A* and 1A</p>
               <p className="pf-figure-sub">SAT 1500</p>
               <h3 className="pf-title-md">Beaconhouse Potohar Campus</h3>
               <TagList items={aLevelSubjects} variant="text" />
             </article>
-            <article className="pf-tile pf-edu-school" data-reveal="" style={revealDelay(1, 140)}>
+            <article className="pf-tile pf-edu-school" data-reveal="" style={revealDelay(2, 140)}>
               <p className="pf-eyebrow">GCSE O Levels</p>
               <p className="pf-big-figure">10A*s</p>
               <p className="pf-figure-sub">&nbsp;</p>
@@ -229,12 +258,12 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
       <section className="pf-band pf-band-dark pf-section" id="experience">
         <div className="pf-container">
           <SectionHeader kicker="Experience" title="Applied work in motion.">
-            From embedded systems and automation into agentic AI, data pipelines, and production coordination.
+            From embedded systems and automation into agentic AI, data pipelines, and production software engineering.
           </SectionHeader>
           <ol className="pf-timeline">
-            {experience.map((item, index) => {
+            {experience.map((item) => {
               const [title, company] = displayText(item.title).split(" - ");
-              const detail = experienceDetails[index];
+              const detail = experienceDetails[displayText(item.title)];
               return (
                 <li className="pf-role" data-reveal="" key={item.title}>
                   <div className="pf-role-when">
@@ -259,43 +288,39 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
         </div>
       </section>
 
-      <section className="pf-band pf-band-gray pf-section" id="featured">
+      <section className="pf-band pf-band-gray pf-section" id="work">
         <div className="pf-container">
-          <SectionHeader kicker="Featured Projects" title="Production-facing case studies." />
+          <SectionHeader kicker="Projects and Skills" title="Production-facing case studies.">
+            {projects.length} projects across AI/ML, computer vision, RAG, agentic workflows, backend engineering, DevOps, and data science.
+          </SectionHeader>
           <div className="pf-feature-grid">
             {featuredProjects.map((project, index) => (
               <FeaturedProjectTile index={index} key={project.id} onOpenPreview={() => setPreviewProject(project)} project={project} />
             ))}
           </div>
-        </div>
-      </section>
 
-      <section className="pf-band pf-band-light pf-section" id="skills">
-        <div className="pf-container">
-          <SectionHeader kicker="Skills" title="Grouped capabilities." />
-          <div className="pf-skill-grid">
-            {skills.map((group, index) => (
-              <article className="pf-skill" data-reveal="" key={group.category} style={revealDelay(index % 3)}>
-                <h3 className="pf-title-md">{group.category}</h3>
-                <TagList items={group.items} />
-              </article>
-            ))}
+          <div className="pf-subsection-head" data-reveal="">
+            <h3 className="pf-title-lg">More from the archive.</h3>
+            <TextLink onClick={() => onNavigate("/projects")}>View all {projects.length} projects</TextLink>
           </div>
-        </div>
-      </section>
-
-      <section className="pf-band pf-band-gray pf-section" id="projects-preview">
-        <div className="pf-container">
-          <SectionHeader kicker="All Projects" title="A catalog before the archive.">
-            {projects.length} projects across AI/ML, computer vision, RAG, agentic workflows, backend engineering, DevOps, and data science.
-          </SectionHeader>
           <div className="pf-thumb-grid">
             {archivePreview.map((project, index) => (
               <ProjectThumb index={index} key={project.id} onOpenPreview={() => setPreviewProject(project)} project={project} />
             ))}
           </div>
-          <div className="pf-center" data-reveal="">
-            <button className="pf-btn" onClick={() => onNavigate("/projects")} type="button">View All Projects</button>
+
+          <div className="pf-subsection-head" data-reveal="" id="skills">
+            <h3 className="pf-title-lg">Grouped capabilities.</h3>
+          </div>
+          <div className="pf-tile pf-skills-tile" data-reveal="">
+            <div className="pf-skill-grid">
+              {skills.map((group) => (
+                <div className="pf-skill" key={group.category}>
+                  <h4 className="pf-title-md">{group.category}</h4>
+                  <TagList items={group.items} />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

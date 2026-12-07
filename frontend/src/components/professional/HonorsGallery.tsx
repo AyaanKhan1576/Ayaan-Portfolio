@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { mediaItems } from "../../data/media";
 import type { MediaItem } from "../../types";
 import { Dialog } from "./ProjectComponents";
+import { SmartImage } from "./SmartImage";
 
 type HonorPreview = {
   description: string;
@@ -24,7 +25,7 @@ export function HonorsGallery() {
         {mediaItems.map((item, index) => <HonorTile index={index} item={item} key={item.id} onPreview={setPreview} />)}
       </div>
       {preview ? (
-        <Dialog label="Honor preview" media={<img alt={preview.title} src={preview.src} />} onClose={() => setPreview(null)} title={preview.title}>
+        <Dialog label="Honor preview" media={<SmartImage alt={preview.title} fallback="Image unavailable" priority src={preview.src} />} onClose={() => setPreview(null)} title={preview.title}>
           <p className="pf-tile-text">{preview.description}</p>
         </Dialog>
       ) : null}
@@ -51,7 +52,7 @@ function HonorTile({ index, item, onPreview }: { index: number; item: MediaItem;
             tabIndex={sourceIndex === active ? 0 : -1}
             type="button"
           >
-            <img alt={item.title} loading="lazy" src={src} />
+            <SmartImage alt={item.title} fallback={item.title} src={src} />
           </button>
         ))}
         {count > 1 ? (

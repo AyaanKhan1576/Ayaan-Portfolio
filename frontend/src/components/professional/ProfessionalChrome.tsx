@@ -17,9 +17,7 @@ export const sectionOrder = [
   ["resume", "Resume"],
   ["education", "Education"],
   ["experience", "Experience"],
-  ["featured", "Featured Projects"],
-  ["skills", "Skills"],
-  ["projects-preview", "All Projects"],
+  ["work", "Projects and Skills"],
   ["honors", "Leadership"],
 ] as const;
 

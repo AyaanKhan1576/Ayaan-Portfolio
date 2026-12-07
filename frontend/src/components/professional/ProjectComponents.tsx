@@ -9,6 +9,7 @@ import { ExternalLink, Github, Play, X } from "lucide-react";
 import { prefersReducedMotion } from "../../hooks/useMotion";
 import type { Project } from "../../types";
 import { TextLink } from "./ProfessionalChrome";
+import { SmartImage } from "./SmartImage";
 
 /**
  * Muted looping video that plays only while on screen and stays paused for users
@@ -50,7 +51,7 @@ export function ProjectMedia({ prefer = "video", project }: { prefer?: "video" |
   const useVideo = Boolean(video) && (prefer === "video" || !image);
 
   if (useVideo && video) return <AutoVideo className="pf-media-el pf-media-cover" label={`${project.title} demo`} src={video} />;
-  if (image) return <img alt="" className="pf-media-el" loading="lazy" src={image} />;
+  if (image) return <SmartImage alt="" className="pf-media-el" fallback={project.title} src={image} />;
   return <span className="pf-media-empty">{project.title}</span>;
 }
 
@@ -159,7 +160,7 @@ export function ProjectPreviewDialog({ onClose, project }: { onClose: () => void
   const media = project.demo_video_url
     ? <video autoPlay controls loop muted playsInline preload="metadata" src={project.demo_video_url} />
     : project.screenshots[0]
-      ? <img alt={project.title} src={project.screenshots[0]} />
+      ? <SmartImage alt={project.title} fallback="Preview unavailable" priority src={project.screenshots[0]} />
       : null;
 
   return (
