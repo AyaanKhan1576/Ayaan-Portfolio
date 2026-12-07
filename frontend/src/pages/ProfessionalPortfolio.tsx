@@ -4,7 +4,7 @@
  * cinematic hero, a scroll-scaled showcase video, and restrained reveal motion.
  */
 import { useRef, useState } from "react";
-import { Download, Gamepad2 } from "lucide-react";
+import { Download } from "lucide-react";
 import {
   ProfessionalFooter,
   ProfessionalNav,
@@ -29,6 +29,7 @@ import { prefersReducedMotion, useReveal, useScrollProgress } from "../hooks/use
 import { displayText } from "../lib/projectFilters";
 import { downloadResume } from "../services/api";
 import { trackEvent } from "../services/analytics";
+import { prefetchRoom } from "../services/roomLoader";
 import type { Project } from "../types";
 
 export type { PortfolioRoute } from "../components/professional/ProfessionalChrome";
@@ -37,8 +38,12 @@ const featuredIds = ["pose2play", "financial-sentiment-rag", "event-booking-micr
 const showcaseId = "pose2play";
 const ARCHIVE_PREVIEW_COUNT = 3;
 
-const oLevelSubjects = ["Mathematics", "Additional Mathematics", "Physics", "Chemistry", "Biology", "English", "Urdu", "Pakistan Studies", "Islamiat", "Global Perspectives"];
-const aLevelSubjects = ["A*: Physics", "A*: Mathematics", "A*: Biology", "A: Chemistry", "SAT: 790 Math / 710 English"];
+// Three plain facts under the hero. Kept quiet on purpose: context, not a sales block.
+const heroPoints = [
+  "Building production software full time at Knowledge Systems & Practices",
+  "Dean's List my last two semesters",
+  `${projects.length} projects, from rehab VR to cloud deployments`,
+];
 
 type ExperienceDetail = {
   focus: string;
@@ -97,6 +102,10 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
 
   const featuredProjects = projects.filter((project) => featuredIds.includes(project.id));
   const showcase = projects.find((project) => project.id === showcaseId);
+  const handleResumeDownload = (surface: string) => {
+    void trackEvent({ eventType: "resume_download", metadata: { surface } });
+    void downloadResume();
+  };
   const archivePreview = projects.filter((project) => !featuredIds.includes(project.id) && project.screenshots.length > 0).slice(0, ARCHIVE_PREVIEW_COUNT);
 
   useReveal(pageRef);
@@ -112,16 +121,25 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
           <p className="pf-hero-eyebrow pf-enter" style={revealDelay(1, 120)}>AI & Software Engineer</p>
           <h1 className="pf-display pf-enter" style={revealDelay(2, 120)}>Ayaan Khan</h1>
           <p className="pf-hero-lede pf-enter" style={revealDelay(3, 120)}>
-            Building production-ready intelligent systems with LLMs, Computer Vision, RAG, AI Agents, and backend engineering.
+            I build AI features and the backend systems behind them, from computer vision to document search and chat assistants.
           </p>
-          <div className="pf-hero-actions pf-enter" style={revealDelay(4, 120)}>
-            <button className="pf-btn" onClick={() => onNavigate("/room")} type="button">
-              <Gamepad2 aria-hidden="true" size={18} /> Enter Interactive Portfolio
+          <ul className="pf-hero-points pf-enter" style={revealDelay(4, 120)}>
+            {heroPoints.map((point) => <li key={point}>{point}</li>)}
+          </ul>
+          <div className="pf-hero-actions pf-enter" style={revealDelay(5, 120)}>
+            <button className="pf-btn" onClick={() => handleResumeDownload("professional_hero")} type="button">
+              Download Resume <Download aria-hidden="true" size={17} />
             </button>
-            <TextLink onClick={() => scrollToSection("work")}>Explore projects</TextLink>
+            <TextLink onClick={() => scrollToSection("contact")}>Get in touch</TextLink>
           </div>
-          <div className="pf-enter" style={revealDelay(5, 120)}>
+          <div className="pf-enter" style={revealDelay(6, 120)}>
             <SocialLinks copyEmail={copyEmail} copyStatus={copyStatus} />
+            <p className="pf-hero-alt">
+              Prefer something playful?{" "}
+              <button onClick={() => onNavigate("/room")} onFocus={prefetchRoom} onPointerEnter={prefetchRoom} type="button">
+                Walk through the interactive room
+              </button>
+            </p>
           </div>
         </div>
       </section>
@@ -135,7 +153,7 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
             <div className="pf-showcase-caption" data-reveal="">
               <p className="pf-eyebrow">{showcase.tags.slice(0, 2).join(" / ")}</p>
               <h2 className="pf-title-lg">{showcase.title}</h2>
-              <p className="pf-tile-text">{showcase.short_description}</p>
+              <p className="pf-tile-text">{showcase.summary}</p>
               <TextLink onClick={() => setPreviewProject(showcase)}>Watch the demo</TextLink>
             </div>
           </div>
@@ -174,10 +192,7 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
             <div className="pf-button-row">
               <button
                 className="pf-btn"
-                onClick={() => {
-                  void trackEvent({ eventType: "resume_download", metadata: { surface: "professional_editorial" } });
-                  void downloadResume();
-                }}
+                onClick={() => handleResumeDownload("professional_editorial")}
                 type="button"
               >
                 Download Resume <Download aria-hidden="true" size={17} />
@@ -202,16 +217,16 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
               <p className="pf-edu-period">{education.period}</p>
             </div>
             <dl className="pf-stats">
-              <div>
-                <dt>Cumulative GPA</dt>
-                <dd><b className="pf-stat-figure">{education.cgpa.value}</b>Out of {education.cgpa.scale}, {education.degree}.</dd>
-              </div>
               {education.honors.map((honor) => (
                 <div key={honor.term}>
                   <dt>{honor.title}, {honor.term}</dt>
                   <dd><b className="pf-stat-figure">{honor.gpa}</b>{honor.semester} GPA, out of {education.cgpa.scale}.</dd>
                 </div>
               ))}
+              <div className="pf-stat-quiet">
+                <dt>Cumulative GPA</dt>
+                <dd><b>{education.cgpa.value}</b>Out of {education.cgpa.scale}, {education.degree}.</dd>
+              </div>
             </dl>
             <div className="pf-edu-foot">
               <div>
@@ -225,33 +240,24 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
                 <TagList items={education.coursework} />
               </div>
             </div>
+            <p className="pf-edu-school-line">
+              Before university: A Levels (3A*, 1A) and O Levels (10A*) at Beaconhouse, SAT 1500.
+            </p>
           </article>
-          <div className="pf-trio">
-            {certifications.map((certification) => (
-              <article className="pf-tile pf-edu-school pf-cert" data-reveal="" key={certification.credentialId}>
+          {certifications.map((certification) => (
+            <article className="pf-tile pf-cert pf-cert-wide" data-reveal="" key={certification.credentialId}>
+              <div>
                 <p className="pf-eyebrow">Certification</p>
                 <p className="pf-big-figure">AWS</p>
                 <p className="pf-figure-sub">Certified Cloud Practitioner</p>
+              </div>
+              <div>
                 <h3 className="pf-title-md">{certification.issuer}</h3>
                 <p className="pf-meta">Issued {certification.issued} / Expires {certification.expires}</p>
                 <p className="pf-meta pf-credential"><span>Credential ID</span><span>{certification.credentialId}</span></p>
-              </article>
-            ))}
-            <article className="pf-tile pf-edu-school" data-reveal="" style={revealDelay(1, 140)}>
-              <p className="pf-eyebrow">A Levels</p>
-              <p className="pf-big-figure">3A* and 1A</p>
-              <p className="pf-figure-sub">SAT 1500</p>
-              <h3 className="pf-title-md">Beaconhouse Potohar Campus</h3>
-              <TagList items={aLevelSubjects} variant="text" />
+              </div>
             </article>
-            <article className="pf-tile pf-edu-school" data-reveal="" style={revealDelay(2, 140)}>
-              <p className="pf-eyebrow">GCSE O Levels</p>
-              <p className="pf-big-figure">10A*s</p>
-              <p className="pf-figure-sub">&nbsp;</p>
-              <h3 className="pf-title-md">Beaconhouse Potohar Campus</h3>
-              <TagList items={oLevelSubjects} variant="text" />
-            </article>
-          </div>
+          ))}
         </div>
       </section>
 

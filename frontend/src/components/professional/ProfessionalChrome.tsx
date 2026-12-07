@@ -8,6 +8,7 @@ import { ChevronRight, FileText, Github, Linkedin, Mail } from "lucide-react";
 import { config } from "../../config";
 import type { CopyStatus } from "../../hooks/useCopyEmail";
 import { prefersReducedMotion, useScrolled } from "../../hooks/useMotion";
+import { prefetchRoom } from "../../services/roomLoader";
 
 export type PortfolioRoute = "/" | "/professional" | "/projects" | "/room";
 
@@ -59,7 +60,7 @@ export function ProfessionalNav({ current, onNavigate }: { current: "home" | "pr
           </button>
           <a href={config.resumeFallbackUrl} rel="noreferrer" target="_blank">Resume</a>
         </nav>
-        <button className="pf-nav-cta" onClick={() => onNavigate("/room")} type="button">Interactive Portfolio</button>
+        <button className="pf-nav-cta" onClick={() => onNavigate("/room")} onFocus={prefetchRoom} onPointerEnter={prefetchRoom} type="button">Interactive Portfolio</button>
       </div>
     </header>
   );
@@ -135,7 +136,7 @@ export function ProfessionalFooter({
               <button key={id} onClick={() => goToSection(id)} type="button">{label}</button>
             ))}
             <button onClick={() => onNavigate("/projects")} type="button">Projects</button>
-            <button onClick={() => onNavigate("/room")} type="button">Interactive Portfolio</button>
+            <button onClick={() => onNavigate("/room")} onFocus={prefetchRoom} onPointerEnter={prefetchRoom} type="button">Interactive Portfolio</button>
           </nav>
           <div className="pf-footer-col">
             <p className="pf-footer-heading">Connect</p>

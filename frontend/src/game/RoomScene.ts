@@ -4,6 +4,7 @@ import { mainRoomConfig } from "./assets/roomConfig";
 import { playerSprite } from "./assets/playerConfig";
 import { croppedFrames, objectSpriteMap, sourceImages } from "./assets/spriteConfig";
 import type { ObjectSpriteKey } from "./assets/spriteConfig";
+import { markRoomReady } from "../services/roomLoader";
 import type { RoomObject } from "../types";
 
 export interface RoomSceneCallbacks {
@@ -95,6 +96,9 @@ export class RoomScene extends Phaser.Scene {
     this.cursors = this.input.keyboard?.createCursorKeys();
     this.keys = this.input.keyboard?.addKeys("W,A,S,D,E,SPACE") as Record<string, Phaser.Input.Keyboard.Key>;
     this.registerMobileBackgroundDismissal();
+    // Report readiness after the first frame is actually drawn, so the opening screen
+    // never fades into an empty canvas.
+    this.game.events.once(Phaser.Core.Events.POST_RENDER, () => markRoomReady());
   }
 
   update(time: number, delta: number) {

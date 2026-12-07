@@ -24,6 +24,8 @@ export interface ProjectMedia {
 export interface Project {
   id: string;
   title: string;
+  /** One plain-English sentence: the problem, who it is for, and what it does. Shown before the tech list. */
+  summary: string;
   short_description: string;
   long_description: string;
   technologies: string[];

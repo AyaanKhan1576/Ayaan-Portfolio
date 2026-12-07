@@ -9,6 +9,7 @@ import { ChevronRight } from "lucide-react";
 import { ResumePaper } from "../components/professional/ResumePaper";
 import { SmartImage } from "../components/professional/SmartImage";
 import { prefersReducedMotion } from "../hooks/useMotion";
+import { prefetchRoom } from "../services/roomLoader";
 
 type PortfolioRoute = "/" | "/professional" | "/room";
 type PortfolioMode = "professional" | "room";
@@ -48,7 +49,7 @@ export function IntroScreen({
             </span>
           </button>
 
-          <button className="pf-gateway-card pf-gateway-card-light pf-enter" onClick={() => enterMode("room")} style={delay(540)} type="button">
+          <button className="pf-gateway-card pf-gateway-card-light pf-enter" onClick={() => enterMode("room")} onFocus={prefetchRoom} onPointerEnter={prefetchRoom} style={delay(540)} type="button">
             <span className="pf-gateway-copy">
               <span className="pf-eyebrow">The scenic route</span>
               <span className="pf-gateway-card-title">Interactive Portfolio</span>

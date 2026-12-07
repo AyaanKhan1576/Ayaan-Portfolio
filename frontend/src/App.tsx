@@ -1,10 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { RoomIntro } from "./components/RoomIntro";
 import { IntroScreen } from "./pages/IntroScreen";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { ProfessionalPortfolio } from "./pages/ProfessionalPortfolio";
 import { trackEvent } from "./services/analytics";
+import { loadRoomPage, scheduleIdleRoomPrefetch } from "./services/roomLoader";
 
-const RoomPage = lazy(() => import("./pages/RoomPage").then((module) => ({ default: module.RoomPage })));
+const RoomPage = lazy(() => loadRoomPage().then((module) => ({ default: module.RoomPage })));
 
 type PortfolioRoute = "/" | "/professional" | "/projects" | "/room";
 type PortfolioMode = "professional" | "room";
@@ -26,6 +28,21 @@ export function App() {
     const stored = localStorage.getItem("ayaan-portfolio-mode");
     return stored === "professional" || stored === "room" ? stored : null;
   });
+  // The opening screen shows on every entry into the room. Tracking the previous route in
+  // state (rather than an effect) raises it in the same render, so the room never flashes first.
+  const [previousRoute, setPreviousRoute] = useState(route);
+  const [roomIntroOpen, setRoomIntroOpen] = useState(route === "/room");
+  if (route !== previousRoute) {
+    setPreviousRoute(route);
+    if (route === "/room") setRoomIntroOpen(true);
+  }
+
+  useEffect(() => {
+    if (route === "/room") return undefined;
+    return scheduleIdleRoomPrefetch();
+  }, [route]);
+
+  const closeRoomIntro = useCallback(() => setRoomIntroOpen(false), []);
 
   useEffect(() => {
     void trackEvent({ eventType: "site_visit", metadata: { surface: route } });
@@ -61,9 +78,12 @@ export function App() {
 
   if (route === "/room") {
     return (
-      <Suspense fallback={<main className="route-loading">Opening Ayaan's Room...</main>}>
-        <RoomPage onNavigate={navigate} />
-      </Suspense>
+      <>
+        <Suspense fallback={<main aria-hidden="true" className="route-loading" />}>
+          <RoomPage onNavigate={navigate} />
+        </Suspense>
+        {roomIntroOpen ? <RoomIntro onDone={closeRoomIntro} /> : null}
+      </>
     );
   }
 

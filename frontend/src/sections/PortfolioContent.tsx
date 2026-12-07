@@ -76,9 +76,9 @@ function About() {
     <div className="mem-stack">
       <p className="mem-role">AI &amp; Software Engineer building production-ready intelligent systems</p>
       <p className="mem-lede">
-        I focus on practical AI systems across LLMs, RAG, AI agents, computer vision, backend-focused fullstack
-        engineering, and cloud/DevOps workflows. I am pursuing a BS in Computer Science at FAST-NUCES, Class of 2026,
-        and primarily work with Python, modern AI frameworks, and have a strong C/C++ foundation.
+        I graduated in Computer Science from FAST NUCES in 2026 and now work as a Software Engineer at Knowledge
+        Systems &amp; Practices. I build AI and backend systems, and I care most about making them reliable enough
+        to ship. Python is my main language, with a solid grounding in C and C++ underneath.
       </p>
       <dl className="mem-rows">
         <div>
@@ -165,7 +165,7 @@ function Projects({ onlyFeatured = false }: { onlyFeatured?: boolean }) {
             <GameProjectThumbnail media={getProjectMedia(project)[0]} status={project.status} />
             <span className="mem-project-copy">
               <span className="mem-project-title">{project.title}</span>
-              <span className="mem-project-text">{project.short_description}</span>
+              <span className="mem-project-text">{project.summary}</span>
               <span className="mem-project-cta">Open memory <ArrowRight aria-hidden="true" size={13} strokeWidth={2.25} /></span>
             </span>
           </button>
@@ -237,7 +237,8 @@ function GameProjectArchive({ media, project }: { media: ProjectMedia[]; project
         <p className="mem-kicker">{project.status}</p>
         <h3 className="mem-heading">{project.title}</h3>
       </div>
-      <p className="mem-lede">{project.long_description}</p>
+      <p className="mem-lede">{project.summary}</p>
+      <p>{project.long_description}</p>
       {media.length ? (
         <div className="memory-album" aria-label={`${project.title} media album`}>
           <button className="memory-album-stage" onClick={() => setViewerOpen(true)} type="button">

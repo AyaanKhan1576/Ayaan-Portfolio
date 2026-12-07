@@ -66,6 +66,15 @@ export function ProjectLinks({ onPreview, project }: { onPreview?: () => void; p
   );
 }
 
+// Cards show a few headline tools; the full stack stays in the expanded details and preview.
+const CARD_TECH_LIMIT = 4;
+
+/** Returns the first few technologies plus a "+N more" marker when the list is longer. */
+export function capTechnologies(technologies: readonly string[], limit = CARD_TECH_LIMIT): string[] {
+  if (technologies.length <= limit) return [...technologies];
+  return [...technologies.slice(0, limit), `+${technologies.length - limit} more`];
+}
+
 export function TagList({ items, variant = "chip" }: { items: readonly string[]; variant?: "chip" | "text" }) {
   return (
     <ul className={variant === "chip" ? "pf-chips" : "pf-dot-list"}>
@@ -75,20 +84,17 @@ export function TagList({ items, variant = "chip" }: { items: readonly string[];
 }
 
 export function FeaturedProjectTile({ index, onOpenPreview, project }: { index: number; onOpenPreview: () => void; project: Project }) {
-  const isDevOpsCaseStudy = project.id === "event-booking-microservices";
-  const description = isDevOpsCaseStudy
-    ? "DevOps-focused AWS event platform covering service containerization, cloud deployment, Kubernetes delivery, GitOps automation, infrastructure provisioning, and observability."
-    : project.short_description;
-  const technologies = isDevOpsCaseStudy
-    ? ["AWS", "Docker", "Kubernetes", "Terraform", "Argo CD", "GitHub Actions"]
-    : project.technologies.slice(0, 6);
+  // The event platform is shown as a DevOps case study, so lead with its infrastructure tools.
+  const technologies = project.id === "event-booking-microservices"
+    ? ["AWS", "Docker", "Kubernetes", "Terraform"]
+    : capTechnologies(project.technologies);
 
   return (
     <article className="pf-tile pf-feature-tile" data-reveal="" style={{ "--reveal-delay": `${(index % 2) * 120}ms` } as CSSProperties}>
       <div className="pf-feature-copy">
         <p className="pf-eyebrow">{project.tags.slice(0, 2).join(" / ")}</p>
         <h3 className="pf-tile-title">{project.title}</h3>
-        <p className="pf-tile-text">{description}</p>
+        <p className="pf-tile-text">{project.summary}</p>
         <p className="pf-meta">{project.role}</p>
         <TagList items={technologies} variant="text" />
         <ProjectLinks onPreview={onOpenPreview} project={project} />
@@ -165,7 +171,8 @@ export function ProjectPreviewDialog({ onClose, project }: { onClose: () => void
 
   return (
     <Dialog label="Project preview" media={media} onClose={onClose} title={project.title}>
-      <p className="pf-tile-text">{project.short_description}</p>
+      <p className="pf-tile-text">{project.summary}</p>
+      <p className="pf-meta">{project.short_description}</p>
       <p className="pf-meta"><b>Role:</b> {project.role}</p>
       <TagList items={project.technologies} />
       <div className="pf-link-row">

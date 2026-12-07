@@ -472,6 +472,18 @@ export const generatedAssetManifest = {
       "frameCount": 6
     },
     {
+      "key": "sprites_room_atlas",
+      "path": "/assets/sprites/room_atlas.png",
+      "filename": "room_atlas.png",
+      "extension": "png",
+      "inferredType": "background",
+      "width": 256,
+      "height": 183,
+      "suggestedFrameWidth": 256,
+      "suggestedFrameHeight": 183,
+      "frameCount": 1
+    },
+    {
       "key": "sprites_tileset_blackspace",
       "path": "/assets/sprites/tileset_blackspace.png",
       "filename": "tileset_blackspace.png",

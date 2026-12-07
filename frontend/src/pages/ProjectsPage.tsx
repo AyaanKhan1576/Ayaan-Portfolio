@@ -125,7 +125,7 @@ function ArchiveTile({
           {project.tags.slice(0, 3).join(" / ")}
         </p>
         <h3 className="pf-title-md">{project.title}</h3>
-        <p className="pf-tile-text">{project.short_description}</p>
+        <p className="pf-tile-text">{project.summary}</p>
         <TagList items={project.tags.slice(0, 5)} />
         <button aria-controls={detailsId} aria-expanded={expanded} className="pf-expand" onClick={onToggle} type="button">
           <span>{expanded ? "Collapse details" : "Expand details"}</span>

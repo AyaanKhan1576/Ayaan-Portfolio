@@ -1,0 +1,213 @@
+/* Opening screen for Ayaan's Room. Loaded with the main bundle so it paints at once. */
+
+.room-intro {
+  --intro-ink: #2b2437;
+  --intro-muted: #786a8d;
+  --intro-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #f7f5fa 0%, #ece8f1 100%);
+  color: var(--intro-ink);
+  cursor: default;
+  user-select: none;
+  transition: background-color 380ms var(--intro-ease), opacity 480ms var(--intro-ease);
+}
+
+.room-intro::after {
+  /* The "lights on" wash: the screen brightens to the room's white paper. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 380ms var(--intro-ease);
+}
+
+.room-intro.is-lit::after,
+.room-intro.is-leaving::after {
+  opacity: 1;
+}
+
+.room-intro.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.room-intro-light {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 70px;
+  transform: translateX(-50%);
+}
+
+.room-intro-bulb {
+  display: block;
+  width: 70px;
+  height: auto;
+  image-rendering: pixelated;
+  opacity: 0.5;
+  transition: opacity 200ms linear;
+}
+
+.room-intro-glow {
+  position: absolute;
+  bottom: -46px;
+  left: 50%;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 214, 0.95) 0%, rgba(255, 244, 214, 0) 68%);
+  opacity: 0;
+  transform: translateX(-50%) scale(0.6);
+  transition: opacity 380ms var(--intro-ease), transform 520ms var(--intro-ease);
+}
+
+.room-intro.is-lit .room-intro-bulb,
+.room-intro.is-leaving .room-intro-bulb {
+  opacity: 1;
+  animation: room-intro-flicker 380ms steps(1, end);
+}
+
+.room-intro.is-lit .room-intro-glow,
+.room-intro.is-leaving .room-intro-glow {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+@keyframes room-intro-flicker {
+  0% { opacity: 0.5; }
+  18% { opacity: 1; }
+  32% { opacity: 0.45; }
+  52% { opacity: 1; }
+  64% { opacity: 0.8; }
+  100% { opacity: 1; }
+}
+
+.room-intro-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 0 24px;
+  text-align: center;
+  transition: transform 480ms var(--intro-ease), opacity 380ms var(--intro-ease);
+}
+
+.room-intro.is-leaving .room-intro-copy {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.room-intro-kicker {
+  margin: 0;
+  color: var(--intro-muted);
+  font: 500 11px/1 "IBM Plex Mono", ui-monospace, "Cascadia Mono", "Courier New", monospace;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.room-intro-line {
+  margin: 0;
+  font-family: "AyaanRoomPixel", "AyaanRoomPixelAlt", ui-monospace, monospace;
+  font-size: clamp(24px, 3.4vw, 38px);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+/* Hidden until the handwritten font is in, so an instant (repeat-visit) line never swaps faces. */
+.room-intro-line:not(.is-ready) {
+  visibility: hidden;
+}
+
+.room-intro-ghost {
+  /* Keeps the line's final width while it types, so the text never shifts. */
+  visibility: hidden;
+}
+
+.room-intro-wait {
+  display: flex;
+  gap: 6px;
+  height: 6px;
+  margin: 4px 0 0;
+  opacity: 0;
+  transition: opacity 260ms var(--intro-ease);
+}
+
+.room-intro-wait.is-on {
+  opacity: 1;
+}
+
+.room-intro-wait span {
+  width: 5px;
+  height: 5px;
+  background: var(--intro-muted);
+  animation: room-intro-dot 1.1s var(--intro-ease) infinite;
+}
+
+.room-intro-wait span:nth-child(2) { animation-delay: 0.15s; }
+.room-intro-wait span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes room-intro-dot {
+  0%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+
+.room-intro-skip {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--intro-muted);
+  font: 500 12px/1 "IBM Plex Mono", ui-monospace, "Cascadia Mono", "Courier New", monospace;
+  cursor: pointer;
+}
+
+.room-intro-skip:hover,
+.room-intro-skip:focus-visible {
+  color: var(--intro-ink);
+}
+
+.room-intro-skip kbd {
+  padding: 3px 5px;
+  border: 1px solid rgba(17, 17, 17, 0.18);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.room-intro .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (hover: none) {
+  .room-intro-skip kbd {
+    display: none;
+  }
+}
+
+.room-intro.is-reduced,
+.room-intro.is-reduced *,
+.room-intro.is-reduced::after {
+  animation: none !important;
+  transition-duration: 120ms !important;
+}

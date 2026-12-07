@@ -28,12 +28,20 @@ export class AudioManager {
     this.preferences = this.loadPreferences();
   }
 
+  private warmed = false;
+
+  /**
+   * Creates the audio elements without downloading anything. Sound starts muted, so fetching
+   * about 10 MB of audio up front only competed with the room's own assets on first load.
+   * warmUp() starts the real downloads once the visitor turns sound on.
+   */
   preload() {
     for (const track of this.tracks.values()) {
       if (this.elements.has(track.key)) continue;
       try {
-        const element = new Audio(track.path);
-        element.preload = "auto";
+        const element = new Audio();
+        element.preload = "none";
+        element.src = track.path;
         element.loop = track.loop;
         element.volume = 0;
         element.addEventListener("error", () => {
@@ -44,6 +52,22 @@ export class AudioManager {
       } catch {
         console.warn(`Audio asset could not be initialized: ${track.key}`);
       }
+    }
+  }
+
+  /**
+   * Starts downloading the sound effects and the selected music track. Other music tracks
+   * load on demand when chosen. Safe to call repeatedly.
+   */
+  warmUp() {
+    if (this.warmed) return;
+    this.warmed = true;
+    for (const [key, element] of this.elements) {
+      const track = this.tracks.get(key);
+      if (!track) continue;
+      if (track.loop && key !== this.preferences.musicKey) continue;
+      element.preload = "auto";
+      element.load();
     }
   }
 

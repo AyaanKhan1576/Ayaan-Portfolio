@@ -114,6 +114,7 @@ export function useAudioSystem(enabled: boolean) {
 
   useEffect(() => {
     if (audioEnabled && !muted) {
+      audioManager.warmUp();
       void startMusic();
     } else {
       audioManager.stopMusic();

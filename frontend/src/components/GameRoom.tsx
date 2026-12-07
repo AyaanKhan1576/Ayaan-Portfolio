@@ -42,7 +42,7 @@ export function GameRoom({
       parent: containerRef.current,
       width: 800,
       height: 450,
-      backgroundColor: "#1d1a25",
+      backgroundColor: "#ffffff",
       pixelArt: true,
       scale: {
         mode: Phaser.Scale.FIT,

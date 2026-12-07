@@ -58,26 +58,22 @@ function findImage(key: string): GeneratedImageAsset | undefined {
 }
 
 const characterSheet = findImage("sprites_character_omori");
-const whitespaceSheet = findImage("sprites_whitespace_misc");
 const roomTiles = findImage("rooms_whitespace_tileset");
-const charmSheet = findImage("sprites_items_charms");
-const blackspaceSheet = findImage("sprites_tileset_blackspace");
-const hudSheet = findImage("sprites_hud_battleui");
+
+// Every object crop the room uses lives in one small atlas (about 40 KB), cut from the original
+// charm, misc and blackspace sheets. Loading those sheets whole cost about 1.6 MB on first visit.
+// Regenerate with scripts/build_room_atlas.py if a crop changes.
+const ATLAS_KEY = "sprites_room_atlas";
+const ATLAS_PATH = "/assets/sprites/room_atlas.png";
 
 export const sourceImages: SourceImageConfig[] = [
   characterSheet && { key: "sprites_character_omori", path: characterSheet.path },
-  whitespaceSheet && { key: "sprites_whitespace_misc", path: whitespaceSheet.path },
   roomTiles && { key: "rooms_whitespace_tileset", path: roomTiles.path },
-  charmSheet && { key: "sprites_items_charms", path: charmSheet.path },
-  blackspaceSheet && { key: "sprites_tileset_blackspace", path: blackspaceSheet.path },
-  hudSheet && { key: "sprites_hud_battleui", path: hudSheet.path },
+  { key: ATLAS_KEY, path: ATLAS_PATH },
 ].filter(Boolean) as SourceImageConfig[];
 
 const playerSource = "sprites_character_omori";
-const whitespaceSource = "sprites_whitespace_misc";
-const charmSource = "sprites_items_charms";
-const blackspaceSource = "sprites_tileset_blackspace";
-const hudSource = "sprites_hud_battleui";
+const atlasSource = ATLAS_KEY;
 
 // The walk section is arranged by row: down/front, left, right, up/back.
 // Only three walk frames are used because the fourth column in the raw sheet belongs to the run set.
@@ -122,49 +118,43 @@ export const croppedFrames: CroppedFrameConfig[] = [
   { key: "player_walk_down_1", sourceKey: playerSource, x: 37, y: 17, width: 24, height: 29 },
   { key: "player_walk_down_2", sourceKey: playerSource, x: 70, y: 17, width: 24, height: 29 },
 
-  { key: "obj_cat_0", sourceKey: whitespaceSource, x: 96, y: 8, width: 32, height: 24 },
-  { key: "obj_cat_1", sourceKey: whitespaceSource, x: 128, y: 8, width: 32, height: 24 },
-  { key: "obj_lightbulb", sourceKey: whitespaceSource, x: 134, y: 161, width: 21, height: 30 },
+  { key: "obj_cat_0", sourceKey: atlasSource, x: 199, y: 75, width: 32, height: 24 },
+  { key: "obj_cat_1", sourceKey: atlasSource, x: 0, y: 153, width: 32, height: 24 },
+  { key: "obj_lightbulb", sourceKey: atlasSource, x: 34, y: 153, width: 21, height: 30 },
 
-  // White-on-black charm crops are manually tightened to whole connected objects.
-  { key: "obj_about_laptop", sourceKey: charmSource, x: 555, y: 342, width: 80, height: 73 },
-  { key: "obj_skills_book", sourceKey: charmSource, x: 22, y: 448, width: 64, height: 72 },
-  { key: "obj_featured_ticket", sourceKey: charmSource, x: 112, y: 238, width: 100, height: 61 },
-  { key: "obj_sim_remote", sourceKey: charmSource, x: 670, y: 16, width: 68, height: 75 },
-  { key: "obj_media_headphones", sourceKey: charmSource, x: 11, y: 676, width: 79, height: 45 },
-  { key: "obj_experience_watch", sourceKey: charmSource, x: 28, y: 15, width: 46, height: 76 },
-  { key: "obj_resume_tag", sourceKey: charmSource, x: 564, y: 449, width: 54, height: 74 },
-  { key: "obj_contact_phone", sourceKey: charmSource, x: 139, y: 449, width: 47, height: 72 },
+  // White-on-black charm crops, tightened to whole connected objects.
+  { key: "obj_about_laptop", sourceKey: atlasSource, x: 0, y: 0, width: 80, height: 73 },
+  { key: "obj_skills_book", sourceKey: atlasSource, x: 82, y: 0, width: 64, height: 72 },
+  { key: "obj_featured_ticket", sourceKey: atlasSource, x: 148, y: 0, width: 100, height: 61 },
+  { key: "obj_experience_watch", sourceKey: atlasSource, x: 0, y: 75, width: 46, height: 76 },
+  { key: "obj_resume_tag", sourceKey: atlasSource, x: 48, y: 75, width: 54, height: 74 },
+  { key: "obj_contact_phone", sourceKey: atlasSource, x: 104, y: 75, width: 47, height: 72 },
 
-  { key: "obj_projects_door", sourceKey: blackspaceSource, x: 610, y: 916, width: 44, height: 52 },
-  { key: "obj_media_piano", sourceKey: blackspaceSource, x: 0, y: 842, width: 126, height: 58 },
-  { key: "obj_picture_frame", sourceKey: blackspaceSource, x: 686, y: 1352, width: 86, height: 74 },
-
-  { key: "ui_prompt_box", sourceKey: hudSource, x: 18, y: 1186, width: 360, height: 96 },
+  { key: "obj_projects_door", sourceKey: atlasSource, x: 153, y: 75, width: 44, height: 52 },
 ];
 
 export const objectSpriteMap: Record<string, ObjectSpriteConfig> = {
   laptopSprite: {
     id: "laptopSprite",
-    sourceKey: charmSource,
+    sourceKey: atlasSource,
     frameKey: "obj_about_laptop",
     displayWidth: 48,
     displayHeight: 44,
     blendMode: "difference",
-    notes: "Uses the laptop charm from /assets/sprites/items_charms.png with difference blend for black-on-white line art.",
+    notes: "Uses the laptop charm from the room atlas with difference blend for black-on-white line art.",
   },
   bookSprite: {
     id: "bookSprite",
-    sourceKey: charmSource,
+    sourceKey: atlasSource,
     frameKey: "obj_skills_book",
     displayWidth: 34,
     displayHeight: 38,
     blendMode: "difference",
-    notes: "Uses the closed book charm from /assets/sprites/items_charms.png.",
+    notes: "Uses the closed book charm from the room atlas.",
   },
   ticketSprite: {
     id: "ticketSprite",
-    sourceKey: charmSource,
+    sourceKey: atlasSource,
     frameKey: "obj_featured_ticket",
     displayWidth: 58,
     displayHeight: 36,
@@ -173,7 +163,7 @@ export const objectSpriteMap: Record<string, ObjectSpriteConfig> = {
   },
   watchSprite: {
     id: "watchSprite",
-    sourceKey: charmSource,
+    sourceKey: atlasSource,
     frameKey: "obj_experience_watch",
     displayWidth: 30,
     displayHeight: 48,
@@ -182,7 +172,7 @@ export const objectSpriteMap: Record<string, ObjectSpriteConfig> = {
   },
   tagSprite: {
     id: "tagSprite",
-    sourceKey: charmSource,
+    sourceKey: atlasSource,
     frameKey: "obj_resume_tag",
     displayWidth: 36,
     displayHeight: 48,
@@ -191,7 +181,7 @@ export const objectSpriteMap: Record<string, ObjectSpriteConfig> = {
   },
   phoneSprite: {
     id: "phoneSprite",
-    sourceKey: charmSource,
+    sourceKey: atlasSource,
     frameKey: "obj_contact_phone",
     displayWidth: 30,
     displayHeight: 46,
@@ -200,11 +190,11 @@ export const objectSpriteMap: Record<string, ObjectSpriteConfig> = {
   },
   doorSprite: {
     id: "doorSprite",
-    sourceKey: blackspaceSource,
+    sourceKey: atlasSource,
     frameKey: "obj_projects_door",
     displayWidth: 36,
     displayHeight: 44,
-    notes: "Uses the monochrome arched door crop from /assets/sprites/tileset_blackspace.png.",
+    notes: "Uses the monochrome arched door crop from the room atlas.",
   },
   honorsSprite: {
     id: "honorsSprite",
@@ -227,39 +217,23 @@ export const objectSpriteMap: Record<string, ObjectSpriteConfig> = {
     directImage: true,
     notes: "Uses the standalone education.png image directly for the Education object.",
   },
-  frameSprite: {
-    id: "frameSprite",
-    sourceKey: blackspaceSource,
-    frameKey: "obj_picture_frame",
-    displayWidth: 62,
-    displayHeight: 54,
-    notes: "Uses a monochrome picture-frame crop from /assets/sprites/tileset_blackspace.png.",
-  },
   catSprite: {
     id: "catSprite",
-    sourceKey: whitespaceSource,
+    sourceKey: atlasSource,
     frameKey: "obj_cat_0",
     displayWidth: 58,
     displayHeight: 44,
-    notes: "Uses the black cat frames from /assets/sprites/whitespace_misc.png for optional ambient use.",
+    notes: "Uses the black cat frames from the room atlas for optional ambient use.",
   },
   lightbulbSprite: {
     id: "lightbulbSprite",
-    sourceKey: whitespaceSource,
+    sourceKey: atlasSource,
     frameKey: "obj_lightbulb",
     displayWidth: 22,
     displayHeight: 31,
     originX: 0.5,
     originY: 0,
-    notes: "Uses the hanging bulb crop from /assets/sprites/whitespace_misc.png as one connected monochrome object.",
-  },
-  promptBoxSprite: {
-    id: "promptBoxSprite",
-    sourceKey: hudSource,
-    frameKey: "ui_prompt_box",
-    displayWidth: 430,
-    displayHeight: 76,
-    notes: "Uses the dialog-box crop from /assets/sprites/HUD_battleUI.png for nearby interaction prompts.",
+    notes: "Uses the hanging bulb crop from the room atlas as one connected monochrome object.",
   },
 };
 
