@@ -122,7 +122,6 @@ export const interactableObjects: InteractableObjectConfig[] = [
     displayName: "Leadership and Honors",
     label: "LEADERSHIP AND HONORS",
     assetKey: "honorsSprite",
-    interactionRadius: 34,
     interactionPrompt: "Leadership and Honors - press E.",
     actionType: "menu",
     targetSection: "media",

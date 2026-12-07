@@ -7,7 +7,8 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@fontsource/ibm-plex-mono/latin-600.css";
 import "../styles/room.css";
-import { AnimatePresence } from "framer-motion";
+import "../styles/room-sections.css";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AudioControls } from "../components/AudioControls";
@@ -146,6 +147,7 @@ export function RoomPage({ onNavigate }: { onNavigate: (path: "/professional" | 
   const interactionLocked = Boolean(activeSection) || mobileLogOpen;
 
   return (
+    <MotionConfig reducedMotion="user">
     <main className="room-page">
       <header className="room-header">
         <div className="room-title">
@@ -217,5 +219,6 @@ export function RoomPage({ onNavigate }: { onNavigate: (path: "/professional" | 
         {modalContent}
       </RpgModal>
     </main>
+    </MotionConfig>
   );
 }

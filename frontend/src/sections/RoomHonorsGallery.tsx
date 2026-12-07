@@ -1,8 +1,7 @@
 /**
  * Module: RoomHonorsGallery.tsx
- * Description: Leadership and honors gallery rendered inside the interactive room's
- * media modal. Moved verbatim from the professional page so the room keeps its
- * original look and behaviour after the professional redesign.
+ * Description: Leadership and honors gallery rendered inside the interactive
+ * room's memory window, with a lightbox for each image.
  */
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { useEffect, useState } from "react";
@@ -21,7 +20,7 @@ export function HonorsGallery() {
 
   return (
     <>
-      <div className="honors-editorial">
+      <div className="mem-honors">
         {mediaItems.map((item) => (
           <HonorCard key={item.id} item={item} onPreview={setPreview} />
         ))}
@@ -66,32 +65,32 @@ function HonorCard({ item, onPreview }: { item: MediaItem; onPreview: (preview: 
   };
 
   return (
-    <article className="honor-card">
+    <article className="mem-honor">
       {activeMedia ? (
-        <div className={`honor-media-frame ${mediaSources.length > 1 ? "honor-media-carousel" : ""}`}>
-          <button className="honor-media-button" onClick={() => onPreview({ description: item.description, src: activeMedia, title: item.title })} type="button">
-            <img alt={item.title} className="honor-media" loading="lazy" src={activeMedia} />
+        <div className="mem-honor-frame">
+          <button className="mem-honor-open" onClick={() => onPreview({ description: item.description, src: activeMedia, title: item.title })} type="button">
+            <img alt={item.title} loading="lazy" src={activeMedia} />
           </button>
           {mediaSources.length > 1 ? (
             <>
-              <button className="honor-carousel-control honor-carousel-control-prev" onClick={goToPrevious} type="button" aria-label={`Previous image for ${item.title}`}>
-                <ArrowLeft size={18} />
+              <button className="mem-honor-nav prev" onClick={goToPrevious} type="button" aria-label={`Previous image for ${item.title}`}>
+                <ArrowLeft size={15} strokeWidth={2.25} />
               </button>
-              <button className="honor-carousel-control honor-carousel-control-next" onClick={goToNext} type="button" aria-label={`Next image for ${item.title}`}>
-                <ArrowRight size={18} />
+              <button className="mem-honor-nav next" onClick={goToNext} type="button" aria-label={`Next image for ${item.title}`}>
+                <ArrowRight size={15} strokeWidth={2.25} />
               </button>
-              <span className="honor-carousel-badge">{activeIndex + 1}/{mediaSources.length}</span>
+              <span className="mem-honor-count">{activeIndex + 1}/{mediaSources.length}</span>
             </>
           ) : null}
         </div>
       ) : (
-        <div className="honor-media-frame honor-media-empty">
+        <div className="mem-honor-frame empty">
           <Award size={24} />
           <b>{item.title}</b>
         </div>
       )}
-      <div className="honor-copy">
-        <span>{item.type}</span>
+      <div className="mem-honor-copy">
+        <span className="mem-kicker">{item.type}</span>
         <h3>{item.title}</h3>
         <p>{item.description}</p>
       </div>
@@ -103,20 +102,22 @@ function MediaPreviewOverlay({ onClose, preview }: { onClose: () => void; previe
   if (!preview) return null;
 
   return (
-    <div className="project-preview-overlay rpg-overlay" onClick={onClose} role="presentation">
-      <div className="project-preview-window rpg-window" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={`${preview.title} preview`}>
-        <div className="rpg-window-header">
-          <div>
-            <p className="pixel-label">Honor preview</p>
-            <h2>{preview.title}</h2>
+    <div className="rpg-overlay mem-lightbox" onClick={onClose} role="presentation">
+      <div className="rpg-window mem-window" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={`${preview.title} preview`}>
+        <div className="mem-window-inner">
+          <header className="mem-window-header">
+            <div className="mem-window-heading">
+              <p className="mem-window-kicker"><span>Keepsake</span></p>
+              <h2>{preview.title}</h2>
+            </div>
+            <button aria-label="Close preview" className="mem-close" onClick={onClose} type="button">
+              <X aria-hidden="true" size={16} strokeWidth={2.25} />
+            </button>
+          </header>
+          <div className="mem-window-body mem-stack">
+            <img alt={preview.title} className="mem-lightbox-media" src={preview.src} />
+            <p>{preview.description}</p>
           </div>
-          <button className="pixel-icon-button" onClick={onClose} type="button" aria-label="Close preview">
-            <X size={18} />
-          </button>
-        </div>
-        <div className="rpg-window-body project-preview-body">
-          <img alt={preview.title} className="project-preview-media honor-preview-media" src={preview.src} />
-          <p>{preview.description}</p>
         </div>
       </div>
     </div>

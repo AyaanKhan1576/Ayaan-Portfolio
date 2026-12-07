@@ -4,23 +4,11 @@
  * section, marks the ones already opened and shows overall progress.
  */
 import { useState } from "react";
+import { MEMORY_LOG_ORDER, SECTION_LABELS } from "../game/assets/sectionConfig";
 import type { SectionId } from "../types";
 
-const labels: Record<SectionId, string> = {
-  intro: "Intro",
-  about: "About Me",
-  contact: "Contact",
-  resume: "Resume",
-  education: "Education",
-  experience: "Experience",
-  featured: "Featured Projects",
-  skills: "Skills",
-  projects: "All Projects",
-  media: "Leadership & Honors",
-  fluff: "Fluff",
-};
-
-const logOrder: SectionId[] = ["about", "contact", "resume", "education", "experience", "featured", "skills", "projects", "media"];
+const labels = SECTION_LABELS;
+const logOrder = MEMORY_LOG_ORDER;
 
 export function QuestLog({
   discovered,
