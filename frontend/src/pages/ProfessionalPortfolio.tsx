@@ -136,7 +136,7 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
           </p>
           <div className="pf-about-grid">
             <figure className="pf-portrait" data-reveal="">
-              <img alt="Ayaan Khan" loading="lazy" src="/assets/media/portrait.jpg" />
+              <img alt="Ayaan Khan" loading="lazy" src="/media/portrait.jpg" />
             </figure>
             <div className="pf-about-copy" data-reveal="" style={revealDelay(1, 140)}>
               <p>Currently pursuing a BS in Computer Science at FAST NUCES, Class of 2026, I’ve worked on LLMs, RAG pipelines, AI agents, fullstack applications, cloud infrastructure, and real-time ML systems.</p>

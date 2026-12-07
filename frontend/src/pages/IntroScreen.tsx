@@ -42,7 +42,7 @@ export function IntroScreen({
               <span className="pf-link" aria-hidden="true">Enter<ChevronRight size={16} strokeWidth={2.25} /></span>
             </span>
             <span className="pf-gateway-media pf-gateway-media-photo">
-              <img alt="" src="/assets/media/portrait.jpg" />
+              <img alt="" src="/media/portrait.jpg" />
             </span>
           </button>
 
@@ -54,7 +54,7 @@ export function IntroScreen({
               <span className="pf-link" aria-hidden="true">Play<ChevronRight size={16} strokeWidth={2.25} /></span>
             </span>
             <span className="pf-gateway-media pf-gateway-media-room">
-              <img alt="" src="/assets/media/room-preview.png" />
+              <img alt="" src="/media/room-preview.png" />
             </span>
           </button>
         </div>

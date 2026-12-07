@@ -100,30 +100,6 @@ export const generatedAssetManifest = {
       "frameCount": 0
     },
     {
-      "key": "media_portrait",
-      "path": "/assets/media/portrait.jpg",
-      "filename": "portrait.jpg",
-      "extension": "jpg",
-      "inferredType": "singleSprite",
-      "width": 0,
-      "height": 0,
-      "suggestedFrameWidth": 32,
-      "suggestedFrameHeight": 32,
-      "frameCount": 0
-    },
-    {
-      "key": "media_room_preview",
-      "path": "/assets/media/room-preview.png",
-      "filename": "room-preview.png",
-      "extension": "png",
-      "inferredType": "background",
-      "width": 980,
-      "height": 620,
-      "suggestedFrameWidth": 980,
-      "suggestedFrameHeight": 620,
-      "frameCount": 1
-    },
-    {
       "key": "projects_commoncrawl_mapreduce",
       "path": "/assets/projects/commoncrawl_mapreduce.png",
       "filename": "commoncrawl_mapreduce.png",
