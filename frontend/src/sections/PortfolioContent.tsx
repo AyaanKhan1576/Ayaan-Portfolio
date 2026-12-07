@@ -8,7 +8,7 @@ import { projects } from "../data/projects";
 import { skills } from "../data/skills";
 import { downloadResume } from "../services/api";
 import { trackEvent } from "../services/analytics";
-import { HonorsGallery } from "../pages/ProfessionalPortfolio";
+import { HonorsGallery } from "./RoomHonorsGallery";
 import type { Project, ProjectMedia, SectionId } from "../types";
 
 export function PortfolioContent({ section, openSection }: { section: SectionId; openSection: (section: SectionId) => void }) {

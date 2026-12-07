@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { App } from "./App";
 import "./styles.css";
+import "./styles/professional.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
