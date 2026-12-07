@@ -1,5 +1,14 @@
-import { AnimatePresence, motion } from "framer-motion";
+/**
+ * Module: RpgDialogue.tsx
+ * Description: Bottom dialogue box shown when the player is near, or hovers,
+ * a room object. Text is revealed with a typewriter effect. Mount/unmount
+ * animation is driven by the parent AnimatePresence.
+ */
+import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { prefersReducedMotion } from "../hooks/useMotion";
+
+const TYPE_INTERVAL_MS = 24;
 
 export function RpgDialogue({
   title,
@@ -10,49 +19,36 @@ export function RpgDialogue({
   text: string;
   prompt: string;
 }) {
-  const [visibleText, setVisibleText] = useState("");
+  const [visibleCount, setVisibleCount] = useState(() => (prefersReducedMotion() ? text.length : 0));
+  const done = visibleCount >= text.length;
 
   useEffect(() => {
-    let timer: number | undefined;
-    let index = 0;
-    setVisibleText("");
-
-    if (!text) return;
-
-    timer = window.setInterval(() => {
-      index += 1;
-      setVisibleText(text.slice(0, index));
-      if (index >= text.length && timer) window.clearInterval(timer);
-    }, 22);
-
-    return () => {
-      if (timer) window.clearInterval(timer);
-      setVisibleText("");
-    };
-  }, [text, title]);
+    if (visibleCount >= text.length) return;
+    const timer = window.setTimeout(() => setVisibleCount((count) => count + 1), TYPE_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [text.length, visibleCount]);
 
   if (!title || !text) return null;
 
   return (
-    <AnimatePresence>
-      <motion.div className="rpg-preview" initial={{ opacity: 0, x: "-50%", y: 8 }} animate={{ opacity: 1, x: "-50%", y: 0 }} exit={{ opacity: 0, x: "-50%", y: 8 }}>
-        <motion.div
-          className="rpg-window"
-          initial={{ scale: 0.98 }}
-          animate={{ scale: 1 }}
-          exit={{ scale: 0.98 }}
-        >
-          <div className="rpg-window-content">
-            <div className="rpg-window-header">
-              <h2>{title}</h2>
-            </div>
-            <div className="rpg-window-body">
-              <p>{visibleText}</p>
-              <p className="pixel-label" style={{ opacity: 0.78 }}>{prompt}</p>
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      animate={{ opacity: 1, x: "-50%", y: 0 }}
+      className="rpg-preview"
+      exit={{ opacity: 0, x: "-50%", y: 4, transition: { duration: 0.12, ease: "easeIn" } }}
+      initial={{ opacity: 0, x: "-50%", y: 10 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <div className="rpg-window" role="status" aria-live="polite">
+        <div className="rpg-window-content">
+          <h2 className="rpg-preview-title">{title}</h2>
+          {/* The full line is reserved invisibly so the box never reflows while typing. */}
+          <p className="rpg-preview-text" aria-label={text}>
+            <span aria-hidden="true">{text.slice(0, visibleCount)}</span>
+            <span aria-hidden="true" className="rpg-preview-ghost">{text.slice(visibleCount)}</span>
+          </p>
+          <p className={done ? "rpg-preview-prompt ready" : "rpg-preview-prompt"}>{prompt}</p>
+        </div>
+      </div>
+    </motion.div>
   );
 }

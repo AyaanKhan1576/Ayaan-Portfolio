@@ -21,6 +21,15 @@ export interface MobileInputState {
 
 type PlayerDirection = "down" | "up" | "left" | "right";
 
+// Top walking speed in scene pixels per millisecond (unchanged from the original instant-move speed).
+const PLAYER_MAX_SPEED = 0.072;
+// Time constants for exponential easing towards the target velocity. Short enough to stay responsive,
+// long enough to remove the hard start/stop.
+const PLAYER_ACCEL_MS = 70;
+const PLAYER_DECEL_MS = 55;
+// Below this speed the player is considered stopped, so sub-pixel drift does not linger.
+const PLAYER_REST_SPEED = 0.004;
+
 export class RoomScene extends Phaser.Scene {
   private player?: Phaser.GameObjects.Sprite;
   private playerShadow?: Phaser.GameObjects.Ellipse;
@@ -34,6 +43,8 @@ export class RoomScene extends Phaser.Scene {
   private objectHitboxes: Array<{ object: RoomObject; bounds: Phaser.Geom.Rectangle }> = [];
   private lastInteractAt = 0;
   private lastDirection: PlayerDirection = "down";
+  private velocity = { x: 0, y: 0 };
+  private activeFeedbackId: string | null = null;
   private interactionLocked = false;
 
   constructor(
@@ -92,17 +103,11 @@ export class RoomScene extends Phaser.Scene {
     const dx = this.axis("left", "right");
     const dy = this.axis("up", "down");
     const isMoving = dx !== 0 || dy !== 0;
-    const length = Math.hypot(dx, dy) || 1;
-    const speed = 0.072 * delta;
 
-    if (isMoving) {
-      if (this.isMobileViewport() && this.mobileSelectedObjectId) {
-        this.clearSelection();
-      }
-      this.player.x += (dx / length) * speed;
-      this.player.y += (dy / length) * speed;
-      this.wrapPlayer();
+    if (isMoving && this.isMobileViewport() && this.mobileSelectedObjectId) {
+      this.clearSelection();
     }
+    this.integrateMovement(dx, dy, delta);
 
     if (this.playerShadow) {
       this.playerShadow.x = Math.round(this.player.x);
@@ -119,6 +124,28 @@ export class RoomScene extends Phaser.Scene {
     if (interactPressed) {
       this.tryInteract(this.nearbyObject, time);
     }
+  }
+
+  private integrateMovement(dx: number, dy: number, delta: number) {
+    if (!this.player) return;
+    const length = Math.hypot(dx, dy) || 1;
+    const targetX = (dx / length) * PLAYER_MAX_SPEED;
+    const targetY = (dy / length) * PLAYER_MAX_SPEED;
+    const timeConstant = dx !== 0 || dy !== 0 ? PLAYER_ACCEL_MS : PLAYER_DECEL_MS;
+    // Frame-rate independent exponential smoothing: the same feel at 60 Hz and 144 Hz.
+    const blend = 1 - Math.exp(-delta / timeConstant);
+    this.velocity.x += (targetX - this.velocity.x) * blend;
+    this.velocity.y += (targetY - this.velocity.y) * blend;
+
+    if (Math.hypot(this.velocity.x, this.velocity.y) < PLAYER_REST_SPEED && dx === 0 && dy === 0) {
+      this.velocity.x = 0;
+      this.velocity.y = 0;
+      return;
+    }
+
+    this.player.x += this.velocity.x * delta;
+    this.player.y += this.velocity.y * delta;
+    this.wrapPlayer();
   }
 
   setMobileInput(input: MobileInputState) {
@@ -551,30 +578,55 @@ export class RoomScene extends Phaser.Scene {
   }
 
   private updateObjectFeedback(active: RoomObject | null) {
-    for (const [id, feedback] of this.objectFeedback) {
-      const enabled = active?.object_id === id;
-      this.tweens.killTweensOf(feedback.target);
-      feedback.target.setPosition(feedback.baseX, feedback.baseY);
-      feedback.target.setScale(feedback.scaleX, feedback.scaleY);
-      if (enabled) {
+    const nextId = active?.object_id ?? null;
+    if (nextId === this.activeFeedbackId) return;
+
+    // Settle the previously highlighted object back to rest instead of snapping it.
+    const previous = this.activeFeedbackId ? this.objectFeedback.get(this.activeFeedbackId) : undefined;
+    if (previous) {
+      this.tweens.killTweensOf(previous.target);
+      this.tweens.add({
+        targets: previous.target,
+        x: previous.baseX,
+        y: previous.baseY,
+        scaleX: previous.scaleX,
+        scaleY: previous.scaleY,
+        duration: 220,
+        ease: "Sine.out",
+      });
+    }
+
+    this.activeFeedbackId = nextId;
+    const feedback = nextId ? this.objectFeedback.get(nextId) : undefined;
+    if (!feedback) return;
+
+    this.tweens.killTweensOf(feedback.target);
+    // Lift into the highlight first, then hand over to the gentle idle bob.
+    this.tweens.add({
+      targets: feedback.target,
+      y: feedback.baseY - 3,
+      scaleX: feedback.scaleX * 1.04,
+      scaleY: feedback.scaleY * 1.04,
+      duration: 200,
+      ease: "Back.out",
+      onComplete: () => {
+        if (this.activeFeedbackId !== nextId) return;
         this.tweens.add({
           targets: feedback.target,
-          y: feedback.baseY - 4,
-          scaleX: feedback.scaleX * 1.045,
-          scaleY: feedback.scaleY * 1.045,
-          duration: 780,
+          y: feedback.baseY - 5,
+          duration: 900,
           yoyo: true,
           repeat: -1,
           ease: "Sine.inOut",
         });
-        this.spawnSparkle(feedback.baseX, feedback.baseY);
-      }
-    }
+      },
+    });
+    this.spawnSparkle(feedback.baseX, feedback.baseY);
   }
 
   private spawnSparkle(x: number, y: number) {
     const sparkle = this.add.text(x + 18, y - 18, "*", {
-      fontFamily: '"Courier New", monospace',
+      fontFamily: '"IBM Plex Mono", "Courier New", monospace',
       fontSize: "14px",
       color: "#111111",
     });

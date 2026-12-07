@@ -1,6 +1,11 @@
+/**
+ * Module: RpgModal.tsx
+ * Description: Section window opened from the room or the Memory Log.
+ * Clicking the dimmed backdrop or pressing Esc (handled by RoomPage) closes it.
+ */
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { SectionId } from "../types";
 
 const titles: Record<SectionId, string> = {
@@ -17,6 +22,8 @@ const titles: Record<SectionId, string> = {
   fluff: "Fluff",
 };
 
+const windowTransition = { type: "spring", stiffness: 420, damping: 36, mass: 0.9 } as const;
+
 export function RpgModal({
   section,
   children,
@@ -26,26 +33,51 @@ export function RpgModal({
   children: ReactNode;
   onClose: () => void;
 }) {
+  const windowRef = useRef<HTMLDivElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+
+  // Move focus into the window when it opens or switches section, and reset scroll for the new content.
+  useEffect(() => {
+    if (!section) return;
+    bodyRef.current?.scrollTo({ top: 0 });
+    windowRef.current?.focus({ preventScroll: true });
+  }, [section]);
+
   return (
     <AnimatePresence>
       {section ? (
-        <motion.div className="rpg-overlay rpg-modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div
+          animate={{ opacity: 1 }}
+          className="rpg-overlay rpg-modal"
+          exit={{ opacity: 0, transition: { duration: 0.16 } }}
+          initial={{ opacity: 0 }}
+          onPointerDown={(event) => {
+            if (event.target === event.currentTarget) onClose();
+          }}
+          transition={{ duration: 0.2 }}
+        >
           <motion.div
+            animate={{ y: 0, scale: 1, opacity: 1 }}
+            aria-labelledby="rpg-modal-title"
+            aria-modal="true"
             className={`rpg-window ${section === "resume" ? "rpg-window-resume" : ""}`}
-            initial={{ y: 18, scale: 0.96 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: 12, scale: 0.98 }}
+            ref={windowRef}
+            tabIndex={-1}
+            exit={{ y: 8, scale: 0.985, opacity: 0, transition: { duration: 0.14, ease: "easeIn" } }}
+            initial={{ y: 16, scale: 0.97, opacity: 0 }}
+            role="dialog"
+            transition={windowTransition}
           >
             <div className="rpg-window-header">
               <div>
-                <p className="pixel-label">Ayaan's Room</p>
-                <h2>{titles[section]}</h2>
+                <p className="pixel-label">Ayaan&apos;s Room</p>
+                <h2 id="rpg-modal-title">{titles[section]}</h2>
               </div>
-              <button className="pixel-icon-button" onClick={onClose} title="Close menu" type="button">
-                <X size={18} />
+              <button aria-label="Close" className="pixel-icon-button" onClick={onClose} title="Close (Esc)" type="button">
+                <X size={18} strokeWidth={2} />
               </button>
             </div>
-            <div className="rpg-window-body">{children}</div>
+            <div className="rpg-window-body" ref={bodyRef}>{children}</div>
           </motion.div>
         </motion.div>
       ) : null}
