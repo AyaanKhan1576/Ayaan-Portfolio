@@ -1,7 +1,8 @@
 /**
  * Module: ProfessionalPortfolio.tsx
  * Description: Professional home page. Alternating dark, light, and gray bands with a
- * cinematic hero, a scroll-scaled showcase video, and restrained reveal motion.
+ * cinematic hero, a scroll-scaled showcase video, the Pose2Play layers that open on
+ * scroll, and restrained reveal motion.
  */
 import { useRef, useState } from "react";
 import { Download } from "lucide-react";
@@ -16,6 +17,7 @@ import {
   type PortfolioRoute,
 } from "../components/professional/ProfessionalChrome";
 import { HonorsGallery } from "../components/professional/HonorsGallery";
+import { PoseLayers } from "../components/professional/PoseLayers";
 import { AutoVideo, FeaturedProjectTile, ProjectPreviewDialog, ProjectThumb, TagList } from "../components/professional/ProjectComponents";
 import { ResumePaper } from "../components/professional/ResumePaper";
 import { SmartImage } from "../components/professional/SmartImage";
@@ -159,6 +161,19 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
           </div>
         </section>
       ) : null}
+
+      <section aria-labelledby="pose-layers-title" className="pf-band pf-band-dark pf-section pf-layers-section">
+        <div className="pf-container">
+          <header className="pf-section-header" data-reveal="">
+            <p className="pf-kicker">Inside Pose2Play</p>
+            <h2 className="pf-headline" id="pose-layers-title">Four layers, each free to change on its own.</h2>
+            <div className="pf-subhead">
+              Computer vision, game logic and the VR interface are separated, so I could rework the pose model without touching the headset app.
+            </div>
+          </header>
+          <PoseLayers />
+        </div>
+      </section>
 
       <section className="pf-band pf-band-light pf-section" id="about">
         <div className="pf-container">

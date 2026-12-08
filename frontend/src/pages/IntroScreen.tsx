@@ -1,11 +1,13 @@
 /**
  * Module: IntroScreen.tsx
- * Description: Landing page. Lets the visitor choose between the professional
- * portfolio and the interactive room.
+ * Description: Landing page. One room seen two ways: the 3D render leads to the
+ * professional portfolio, the line drawing to the interactive room. The cards under the
+ * stage are the buttons on phones and the whole page when WebGL is unavailable.
  */
 import type { CSSProperties } from "react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { RoomStage, type StageStatus } from "../components/landing/RoomStage";
 import { ResumePaper } from "../components/professional/ResumePaper";
 import { SmartImage } from "../components/professional/SmartImage";
 import { prefersReducedMotion } from "../hooks/useMotion";
@@ -24,11 +26,13 @@ export function IntroScreen({
   onNavigate: (path: PortfolioRoute) => void;
 }) {
   const [motionEnabled] = useState(() => !prefersReducedMotion());
+  const [stageStatus, setStageStatus] = useState<StageStatus>("loading");
   const continueLabel = lastMode === "room" ? "Continue Interactive Portfolio" : "Continue Professional Portfolio";
-  const enterMode = (mode: PortfolioMode) => onNavigate(mode === "room" ? "/room" : "/professional");
+  const enterMode = useCallback((mode: PortfolioMode) => onNavigate(mode === "room" ? "/room" : "/professional"), [onNavigate]);
+  const hasStage = stageStatus !== "fallback";
 
   return (
-    <main className={`pf pf-band pf-band-dark pf-gateway ${motionEnabled ? "pf-motion" : ""}`}>
+    <main className={`pf pf-band pf-band-dark pf-gateway ${motionEnabled ? "pf-motion" : ""} ${hasStage ? "pf-gateway-has-stage" : ""}`}>
       <section aria-labelledby="intro-title" className="pf-container pf-gateway-main">
         <div className="pf-gateway-heading">
           <p className="pf-hero-eyebrow pf-enter" style={delay(100)}>Ayaan Khan</p>
@@ -36,8 +40,12 @@ export function IntroScreen({
           <p className="pf-hero-lede pf-enter" style={delay(300)}>There are two ways to explore this portfolio.</p>
         </div>
 
+        {hasStage ? (
+          <RoomStage motionEnabled={motionEnabled} onChoose={enterMode} onPrefetchRoom={prefetchRoom} onStatus={setStageStatus} />
+        ) : null}
+
         <div aria-label="Choose portfolio experience" className="pf-gateway-options">
-          <button className="pf-gateway-card pf-enter" onClick={() => enterMode("professional")} style={delay(420)} type="button">
+          <button className="pf-gateway-card pf-enter" onClick={() => enterMode("professional")} style={delay(520)} type="button">
             <span className="pf-gateway-copy">
               <span className="pf-eyebrow">The quick read</span>
               <span className="pf-gateway-card-title">Professional Portfolio</span>
@@ -49,7 +57,7 @@ export function IntroScreen({
             </span>
           </button>
 
-          <button className="pf-gateway-card pf-gateway-card-light pf-enter" onClick={() => enterMode("room")} onFocus={prefetchRoom} onPointerEnter={prefetchRoom} style={delay(540)} type="button">
+          <button className="pf-gateway-card pf-gateway-card-light pf-enter" onClick={() => enterMode("room")} onFocus={prefetchRoom} onPointerEnter={prefetchRoom} style={delay(600)} type="button">
             <span className="pf-gateway-copy">
               <span className="pf-eyebrow">The scenic route</span>
               <span className="pf-gateway-card-title">Interactive Portfolio</span>
@@ -62,12 +70,18 @@ export function IntroScreen({
           </button>
         </div>
 
-        {lastMode ? (
-          <div className="pf-center pf-enter" style={delay(680)}>
-            <button className="pf-link" onClick={() => enterMode(lastMode)} type="button">
-              {continueLabel}<ChevronRight aria-hidden="true" size={16} strokeWidth={2.25} />
-            </button>
-          </div>
+        {hasStage || lastMode ? (
+          <p className="pf-gateway-foot pf-enter" style={delay(680)}>
+            {hasStage ? <span className="pf-gateway-hint">Move across the room to see both sides. </span> : null}
+            {lastMode ? (
+              <>
+                Your last choice is remembered:{" "}
+                <button className="pf-link" onClick={() => enterMode(lastMode)} type="button">
+                  {continueLabel}<ChevronRight aria-hidden="true" size={16} strokeWidth={2.25} />
+                </button>
+              </>
+            ) : null}
+          </p>
         ) : null}
       </section>
     </main>
