@@ -40,13 +40,6 @@ const featuredIds = ["pose2play", "financial-sentiment-rag", "event-booking-micr
 const showcaseId = "pose2play";
 const ARCHIVE_PREVIEW_COUNT = 3;
 
-// Three plain facts under the hero. Kept quiet on purpose: context, not a sales block.
-const heroPoints = [
-  "Building production software full time at Knowledge Systems & Practices",
-  "Dean's List my last two semesters",
-  `${projects.length} projects, from rehab VR to cloud deployments`,
-];
-
 type ExperienceDetail = {
   focus: string;
   impact: string[];
@@ -125,16 +118,13 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
           <p className="pf-hero-lede pf-enter" style={revealDelay(3, 120)}>
             I build AI features and the backend systems behind them, from computer vision to document search and chat assistants.
           </p>
-          <ul className="pf-hero-points pf-enter" style={revealDelay(4, 120)}>
-            {heroPoints.map((point) => <li key={point}>{point}</li>)}
-          </ul>
-          <div className="pf-hero-actions pf-enter" style={revealDelay(5, 120)}>
+          <div className="pf-hero-actions pf-enter" style={revealDelay(4, 120)}>
             <button className="pf-btn" onClick={() => handleResumeDownload("professional_hero")} type="button">
               Download Resume <Download aria-hidden="true" size={17} />
             </button>
             <TextLink onClick={() => scrollToSection("contact")}>Get in touch</TextLink>
           </div>
-          <div className="pf-enter" style={revealDelay(6, 120)}>
+          <div className="pf-enter" style={revealDelay(5, 120)}>
             <SocialLinks copyEmail={copyEmail} copyStatus={copyStatus} />
             <p className="pf-hero-alt">
               Prefer something playful?{" "}
