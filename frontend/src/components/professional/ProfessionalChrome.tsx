@@ -1,6 +1,6 @@
 /**
  * Module: ProfessionalChrome.tsx
- * Description: Shared navigation, footer, section header, and contact links for the
+ * Description: Shared navigation, footer, text links, and contact links for the
  * professional home page and the project archive page.
  */
 import type { CSSProperties, ReactNode } from "react";
@@ -11,16 +11,6 @@ import { prefersReducedMotion, useScrolled } from "../../hooks/useMotion";
 import { prefetchRoom } from "../../services/roomLoader";
 
 export type PortfolioRoute = "/" | "/professional" | "/projects" | "/room";
-
-export const sectionOrder = [
-  ["about", "About Me"],
-  ["contact", "Contact"],
-  ["resume", "Resume"],
-  ["education", "Education"],
-  ["experience", "Experience"],
-  ["work", "Projects and Skills"],
-  ["honors", "Leadership"],
-] as const;
 
 /**
  * Scrolls to an in-page section, honouring the reduced-motion preference.
@@ -66,16 +56,6 @@ export function ProfessionalNav({ current, onNavigate }: { current: "home" | "pr
   );
 }
 
-export function SectionHeader({ kicker, title, children, align = "start" }: { kicker: string; title: ReactNode; children?: ReactNode; align?: "start" | "center" }) {
-  return (
-    <header className={`pf-section-header pf-align-${align}`} data-reveal="">
-      <p className="pf-kicker">{kicker}</p>
-      <h2 className="pf-headline">{title}</h2>
-      {children ? <div className="pf-subhead">{children}</div> : null}
-    </header>
-  );
-}
-
 export function TextLink({ children, href, onClick }: { children: ReactNode; href?: string; onClick?: () => void }) {
   const content = <>{children}<ChevronRight aria-hidden="true" size={16} strokeWidth={2.25} /></>;
   if (href) {
@@ -109,44 +89,17 @@ export function SocialLinks({ copyEmail, copyStatus, variant = "inline" }: { cop
   );
 }
 
-export function ProfessionalFooter({
-  copyEmail,
-  copyStatus,
-  onNavigate,
-  onSectionLink,
-}: {
-  copyEmail: () => void;
-  copyStatus: CopyStatus;
-  onNavigate: (path: PortfolioRoute) => void;
-  onSectionLink?: (id: string) => void;
-}) {
-  const goToSection = (id: string) => (onSectionLink ? onSectionLink(id) : onNavigate("/professional"));
-
+/** Footer: copyright and the three contact links. */
+export function ProfessionalFooter() {
   return (
-    <footer className="pf-footer">
-      <div className="pf-container">
-        <div className="pf-footer-grid">
-          <div className="pf-footer-identity">
-            <p className="pf-footer-name">Ayaan Khan</p>
-            <p>AI & Software Engineer building production-ready intelligent systems.</p>
-          </div>
-          <nav aria-label="Footer" className="pf-footer-col">
-            <p className="pf-footer-heading">Explore</p>
-            {sectionOrder.slice(0, 5).map(([id, label]) => (
-              <button key={id} onClick={() => goToSection(id)} type="button">{label}</button>
-            ))}
-            <button onClick={() => onNavigate("/projects")} type="button">Projects</button>
-            <button onClick={() => onNavigate("/room")} onFocus={prefetchRoom} onPointerEnter={prefetchRoom} type="button">Interactive Portfolio</button>
-          </nav>
-          <div className="pf-footer-col">
-            <p className="pf-footer-heading">Connect</p>
-            <SocialLinks copyEmail={copyEmail} copyStatus={copyStatus} />
-          </div>
-        </div>
-        <div className="pf-footer-bottom">
-          <span>Copyright © {new Date().getFullYear()} Ayaan Khan</span>
-          <span>React / GSAP / Anime.js</span>
-        </div>
+    <footer className="pf-footer pf-band-dark">
+      <div className="pf-container pf-footer-inner">
+        <span>Copyright © {new Date().getFullYear()} Ayaan Khan</span>
+        <nav aria-label="Contact" className="pf-footer-links">
+          <a href={config.githubUrl} rel="noreferrer" target="_blank">GitHub</a>
+          <a href={config.linkedinUrl} rel="noreferrer" target="_blank">LinkedIn</a>
+          <a href={`mailto:${config.emailAddress}`}>{config.emailAddress}</a>
+        </nav>
       </div>
     </footer>
   );

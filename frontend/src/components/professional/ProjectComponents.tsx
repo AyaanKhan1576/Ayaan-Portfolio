@@ -66,15 +66,6 @@ export function ProjectLinks({ onPreview, project }: { onPreview?: () => void; p
   );
 }
 
-// Cards show a few headline tools; the full stack stays in the expanded details and preview.
-const CARD_TECH_LIMIT = 4;
-
-/** Returns the first few technologies plus a "+N more" marker when the list is longer. */
-export function capTechnologies(technologies: readonly string[], limit = CARD_TECH_LIMIT): string[] {
-  if (technologies.length <= limit) return [...technologies];
-  return [...technologies.slice(0, limit), `+${technologies.length - limit} more`];
-}
-
 export function TagList({ items, variant = "chip" }: { items: readonly string[]; variant?: "chip" | "text" }) {
   return (
     <ul className={variant === "chip" ? "pf-chips" : "pf-dot-list"}>
@@ -83,37 +74,27 @@ export function TagList({ items, variant = "chip" }: { items: readonly string[];
   );
 }
 
-export function FeaturedProjectTile({ index, onOpenPreview, project }: { index: number; onOpenPreview: () => void; project: Project }) {
-  // The event platform is shown as a DevOps case study, so lead with its infrastructure tools.
-  const technologies = project.id === "event-booking-microservices"
-    ? ["AWS", "Docker", "Kubernetes", "Terraform"]
-    : capTechnologies(project.technologies);
-
+/**
+ * Project tile for the home page's project grid. The screenshot opens the preview dialog;
+ * `size` picks the tile's footprint in the grid.
+ */
+export function ProjectBentoTile({ index, onOpenPreview, project, size = "regular" }: { index: number; onOpenPreview: () => void; project: Project; size?: "large" | "regular" | "wide" }) {
+  const image = projectImage(project);
   return (
-    <article className="pf-tile pf-feature-tile" data-reveal="" style={{ "--reveal-delay": `${(index % 2) * 120}ms` } as CSSProperties}>
-      <div className="pf-feature-copy">
-        <p className="pf-eyebrow">{project.tags.slice(0, 2).join(" / ")}</p>
-        <h3 className="pf-tile-title">{project.title}</h3>
-        <p className="pf-tile-text">{project.summary}</p>
-        <p className="pf-meta">{project.role}</p>
-        <TagList items={technologies} variant="text" />
-        <ProjectLinks onPreview={onOpenPreview} project={project} />
-      </div>
-      <button aria-label={`Open ${project.title} preview`} className="pf-media pf-feature-media" onClick={onOpenPreview} type="button">
-        <ProjectMedia prefer="image" project={project} />
+    <article className={`pf-bento-tile pf-bento-${size}`} data-reveal="" style={{ "--reveal-delay": `${index * 90}ms` } as CSSProperties}>
+      <button aria-label={`Open ${project.title} preview`} className="pf-bento-shot" onClick={onOpenPreview} type="button">
+        {image ? <SmartImage alt="" fallback={project.title} src={image} /> : <span className="pf-media-empty">{project.title}</span>}
       </button>
+      <div className="pf-bento-body">
+        <p className="pf-bento-tags">{project.tags.slice(0, 4).join(" / ")}</p>
+        <h3 className="pf-bento-title">{project.title}</h3>
+        <p className="pf-bento-text">{project.summary}</p>
+        <div className="pf-link-row">
+          <TextLink onClick={onOpenPreview}>Preview</TextLink>
+          {project.github_url ? <TextLink href={project.github_url}>Code</TextLink> : null}
+        </div>
+      </div>
     </article>
-  );
-}
-
-/** Compact clickable project thumbnail. */
-export function ProjectThumb({ index, onOpenPreview, project }: { index: number; onOpenPreview: () => void; project: Project }) {
-  return (
-    <button className="pf-thumb" data-reveal="" onClick={onOpenPreview} style={{ "--reveal-delay": `${(index % 3) * 90}ms` } as CSSProperties} type="button">
-      <span className="pf-media pf-thumb-media"><ProjectMedia prefer="image" project={project} /></span>
-      <span className="pf-thumb-title">{project.title}</span>
-      <span className="pf-thumb-meta">{project.tags.slice(0, 3).join(" / ")}</span>
-    </button>
   );
 }
 

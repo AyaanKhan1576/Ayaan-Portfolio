@@ -1,34 +1,35 @@
 /**
  * Module: ProfessionalPortfolio.tsx
- * Description: Professional home page. Alternating dark, light, and gray bands with a
- * cinematic hero, a scroll-scaled showcase video, the Pose2Play layers that open on
- * scroll, and restrained reveal motion.
+ * Description: Professional home page, built for a quick skim. Alternating dark, light and
+ * gray bands; a centred hero; the Pose2Play demo video with its architecture stack beside
+ * the explanation; About, Experience, Education, Projects and Honors laid out side by side
+ * where they can be; and contact and resume tiles at the end. A to-scale section ruler on
+ * the left (a strip under the nav on phones) tracks progress and jumps between sections.
  */
 import { useRef, useState } from "react";
 import { Download } from "lucide-react";
+import { ExperienceTabs } from "../components/professional/ExperienceTabs";
+import { HonorsGallery } from "../components/professional/HonorsGallery";
+import { PoseStack } from "../components/professional/PoseStack";
 import {
   ProfessionalFooter,
   ProfessionalNav,
-  SectionHeader,
   SocialLinks,
   TextLink,
   revealDelay,
   scrollToSection,
   type PortfolioRoute,
 } from "../components/professional/ProfessionalChrome";
-import { HonorsGallery } from "../components/professional/HonorsGallery";
-import { PoseLayers } from "../components/professional/PoseLayers";
-import { AutoVideo, FeaturedProjectTile, ProjectPreviewDialog, ProjectThumb, TagList } from "../components/professional/ProjectComponents";
+import { AutoVideo, ProjectBentoTile, ProjectPreviewDialog, TagList } from "../components/professional/ProjectComponents";
 import { ResumePaper } from "../components/professional/ResumePaper";
+import { SectionRuler } from "../components/professional/SectionRuler";
 import { SmartImage } from "../components/professional/SmartImage";
 import { config } from "../config";
 import { certifications, education } from "../data/education";
-import { experience } from "../data/experience";
 import { projects } from "../data/projects";
 import { skills } from "../data/skills";
 import { useCopyEmail } from "../hooks/useCopyEmail";
 import { prefersReducedMotion, useReveal, useScrollProgress } from "../hooks/useMotion";
-import { displayText } from "../lib/projectFilters";
 import { downloadResume } from "../services/api";
 import { trackEvent } from "../services/analytics";
 import { prefetchRoom } from "../services/roomLoader";
@@ -36,56 +37,14 @@ import type { Project } from "../types";
 
 export type { PortfolioRoute } from "../components/professional/ProfessionalChrome";
 
-const featuredIds = ["pose2play", "financial-sentiment-rag", "event-booking-microservices", "synthetic-music-detector"];
 const showcaseId = "pose2play";
-const ARCHIVE_PREVIEW_COUNT = 3;
-
-type ExperienceDetail = {
-  focus: string;
-  impact: string[];
-  location: string;
-  tags: string[];
-};
-
-// Curated per-role detail, keyed by the role title in data/experience.ts.
-const experienceDetails: Record<string, ExperienceDetail> = {
-  "Software Engineer - Knowledge Systems & Practices": {
-    focus: "Software engineering",
-    impact: [
-      "Implemented code fixes for 181 audit findings in the first month, including 95 across school finance and payroll workflows such as payment reconciliation, refunds, and reversals.",
-      "Reduced median staff dashboard read latency by 55%, from 2.94 s to 1.31 s, by removing redundant database lookups (synthetic benchmark of 5,000 students over 12 months).",
-      "Consolidated 153 duplicated web and API response definitions into shared contracts, with an automated check that prevents duplication from returning.",
-      "Improved background-job reliability with bounded retries, overlap prevention, and database reconnection, plus error tracking and documented health checks for 15 scheduled jobs.",
-      "Strengthened role- and campus-based access controls and implemented approval workflows for personal data export and anonymization.",
-    ],
-    location: "Islamabad, on-site",
-    tags: ["Finance workflows", "Performance", "API contracts", "Background jobs", "Access control"],
-  },
-  "Project Associate - Kodifly": {
-    focus: "Project management",
-    impact: ["Structured Jira workflows, PRDs, UATs, and technical reports.", "Improved cross-team clarity across software and hardware requirements."],
-    location: "Islamabad",
-    tags: ["Jira", "PRDs", "UATs", "Project management"],
-  },
-  "Data Analyst Intern - sïParadigm Diagnostic Informatics": {
-    focus: "Data automation",
-    impact: ["Automated preprocessing for 200+ GB of medical PDFs.", "Applied spaCy NER with 90%+ record linkage accuracy.", "Built QA tooling that reduced manual review by about 70%."],
-    location: "Remote",
-    tags: ["Python", "PostgreSQL", "spaCy NER", "Pandas"],
-  },
-  "Agentic AI Intern - DreamAI Software": {
-    focus: "Agentic AI",
-    impact: ["Built a multi-agent weather chatbot with Google ADK and Gemini.", "Added evaluation loops with OpenAI Evals and Pydantic AI."],
-    location: "Remote",
-    tags: ["Google ADK", "Gemini API", "WeatherAPI", "OpenAI Evals"],
-  },
-  "Software Development Intern - Teresol Pvt. Ltd.": {
-    focus: "Systems programming",
-    impact: ["Developed and debugged C/C++ modules for embedded Linux.", "Automated engineering workflows with Bash scripting."],
-    location: "Islamabad",
-    tags: ["C/C++", "Embedded Linux", "Bash", "Automation"],
-  },
-};
+// Project grid: one large tile, two regular tiles and one wide tile, in this order.
+const gridProjects: Array<{ id: string; size: "large" | "regular" | "wide" }> = [
+  { id: "financial-sentiment-rag", size: "large" },
+  { id: "event-booking-microservices", size: "regular" },
+  { id: "synthetic-music-detector", size: "regular" },
+  { id: "multimodal-pdf-rag", size: "wide" },
+];
 
 export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: PortfolioRoute) => void }) {
   const pageRef = useRef<HTMLElement | null>(null);
@@ -95,23 +54,26 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
   const [previewProject, setPreviewProject] = useState<Project | null>(null);
   const { copyEmail, copyStatus } = useCopyEmail();
 
-  const featuredProjects = projects.filter((project) => featuredIds.includes(project.id));
   const showcase = projects.find((project) => project.id === showcaseId);
+  const grid = gridProjects.flatMap(({ id, size }) => {
+    const project = projects.find((candidate) => candidate.id === id);
+    return project ? [{ project, size }] : [];
+  });
   const handleResumeDownload = (surface: string) => {
     void trackEvent({ eventType: "resume_download", metadata: { surface } });
     void downloadResume();
   };
-  const archivePreview = projects.filter((project) => !featuredIds.includes(project.id) && project.screenshots.length > 0).slice(0, ARCHIVE_PREVIEW_COUNT);
 
   useReveal(pageRef);
   useScrollProgress(heroRef, "leave", "--hero-progress");
   useScrollProgress(showcaseRef, "enter", "--showcase-progress");
 
   return (
-    <main className={`pf ${motionEnabled ? "pf-motion" : ""}`} ref={pageRef}>
+    <main className={`pf pf-home ${motionEnabled ? "pf-motion" : ""}`} ref={pageRef}>
       <ProfessionalNav current="home" onNavigate={onNavigate} />
+      <SectionRuler />
 
-      <section className="pf-band pf-band-dark pf-hero" id="top" ref={heroRef}>
+      <section className="pf-band pf-band-dark pf-hero" data-stop="Start" id="top" ref={heroRef}>
         <div className="pf-container pf-hero-inner">
           <p className="pf-hero-eyebrow pf-enter" style={revealDelay(1, 120)}>AI & Software Engineer</p>
           <h1 className="pf-display pf-enter" style={revealDelay(2, 120)}>Ayaan Khan</h1>
@@ -137,7 +99,7 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
       </section>
 
       {showcase?.demo_video_url ? (
-        <section aria-label="Showcase" className="pf-band pf-band-dark pf-showcase">
+        <section aria-label={showcase.title} className="pf-band pf-band-dark pf-showcase" data-stop="Pose2Play" id="pose2play">
           <div className="pf-container">
             <div className="pf-showcase-frame" ref={showcaseRef}>
               <AutoVideo label={`${showcase.title} demo`} src={showcase.demo_video_url} />
@@ -152,40 +114,128 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
         </section>
       ) : null}
 
-      <section aria-labelledby="pose-layers-title" className="pf-band pf-band-dark pf-section pf-layers-section">
-        <div className="pf-container">
-          <header className="pf-section-header" data-reveal="">
-            <p className="pf-kicker">Inside Pose2Play</p>
-            <h2 className="pf-headline" id="pose-layers-title">Four layers, each free to change on its own.</h2>
-            <div className="pf-subhead">
+      <section aria-labelledby="pose-layers-title" className="pf-band pf-band-dark pf-section pf-inside-section">
+        <div className="pf-container pf-inside">
+          <div data-reveal="">
+            <h2 className="pf-h2" id="pose-layers-title">Four layers, each free to change on its own.</h2>
+            <p className="pf-sub">
               Computer vision, game logic and the VR interface are separated, so I could rework the pose model without touching the headset app.
-            </div>
-          </header>
-          <PoseLayers />
-        </div>
-      </section>
-
-      <section className="pf-band pf-band-light pf-section" id="about">
-        <div className="pf-container">
-          <p className="pf-kicker" data-reveal="">About Me</p>
-          <p className="pf-statement" data-reveal="">
-            I build AI and backend systems, <span>and I care most about the part after the demo: making them reliable enough to ship.</span>
-          </p>
-          <div className="pf-about-grid">
-            <figure className="pf-portrait" data-reveal="">
-              <SmartImage alt="Ayaan Khan" fallback="Ayaan Khan" src="/media/portrait.jpg" />
-            </figure>
-            <div className="pf-about-copy" data-reveal="" style={revealDelay(1, 140)}>
-              <p>I graduated in Computer Science from FAST NUCES in 2026 and now work as a Software Engineer at Knowledge Systems &amp; Practices. Along the way I’ve built LLM and RAG pipelines, AI agents, fullstack apps, cloud infrastructure, and real-time ML systems.</p>
-              <p>Python is my main language, with a solid grounding in C and C++ underneath. I’m comfortable working across Docker, Kubernetes, CI/CD, data pipelines, and backend design.</p>
-            </div>
+            </p>
+          </div>
+          <div data-reveal="" style={revealDelay(1, 140)}>
+            <PoseStack />
           </div>
         </div>
       </section>
 
-      <section aria-label="Contact and resume" className="pf-band pf-band-gray pf-section">
+      <section className="pf-band pf-band-light pf-section" data-stop="About" id="about">
+        <div className="pf-container pf-about">
+          <div className="pf-about-pics" data-reveal="">
+            <figure className="pf-about-portrait">
+              <SmartImage alt="Ayaan Khan" fallback="Ayaan Khan" src="/media/portrait.jpg" />
+            </figure>
+            <figure className="pf-about-fluff">
+              <SmartImage alt="Fluff the cat stretched out on a red chair" fallback="Fluff" src="/assets/fluff.jpeg" />
+              <figcaption>Fluff</figcaption>
+            </figure>
+          </div>
+          <div data-reveal="" style={revealDelay(1, 140)}>
+            <p className="pf-statement">
+              I build AI and backend systems, and I care most about the part after the demo: making them reliable enough to ship.
+            </p>
+            <p className="pf-about-text">
+              I graduated in Computer Science from FAST NUCES in 2026 and now work as a Software Engineer at Knowledge Systems &amp; Practices. Along the way I’ve built LLM and RAG pipelines, AI agents, fullstack apps, cloud infrastructure, and real-time ML systems.
+            </p>
+            <p className="pf-about-text">
+              Python is my main language, with a solid grounding in C and C++ underneath. I’m comfortable working across Docker, Kubernetes, CI/CD, data pipelines, and backend design.
+            </p>
+            <dl className="pf-about-skills" id="skills">
+              {skills.map((group) => (
+                <div key={group.category}>
+                  <dt>{group.category}</dt>
+                  <dd>{group.items.join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section className="pf-band pf-band-dark pf-section" data-stop="Experience" id="experience">
+        <div className="pf-container">
+          <h2 className="pf-h2 pf-section-title" data-reveal="">Where I’ve worked.</h2>
+          <div data-reveal="" style={revealDelay(1, 120)}>
+            <ExperienceTabs />
+          </div>
+        </div>
+      </section>
+
+      <section className="pf-band pf-band-light pf-section" data-stop="Education" id="education">
+        <div className="pf-container pf-edu">
+          <div data-reveal="">
+            <h2 className="pf-h2">Education.</h2>
+            <p className="pf-sub">
+              {education.degree}, FAST-NUCES {education.location}. {education.period.replace(" - ", " to ")}.
+            </p>
+            <ul className="pf-edu-facts">
+              {education.honors.map((honor) => (
+                <li key={honor.term}>
+                  <span className="pf-edu-figure">{honor.gpa}</span>
+                  <span><b>{honor.title}, {honor.term}.</b> {honor.semester} GPA, out of {education.cgpa.scale}.</span>
+                </li>
+              ))}
+              <li>
+                <span className="pf-edu-figure is-quiet">{education.cgpa.value}</span>
+                <span><b>Cumulative GPA</b>, out of {education.cgpa.scale}.</span>
+              </li>
+            </ul>
+          </div>
+          <div className="pf-edu-side" data-reveal="" style={revealDelay(1, 140)}>
+            {certifications.map((certification) => (
+              <div className="pf-cert-card" key={certification.credentialId}>
+                <img alt="AWS Certified Cloud Practitioner badge" decoding="async" loading="lazy" src="/assets/logos/aws-certified-cloud-practitioner.png" />
+                <div>
+                  <h3 className="pf-cert-name">{certification.name}</h3>
+                  <p className="pf-meta">Issued {certification.issued} / Expires {certification.expires}</p>
+                  <p className="pf-meta pf-credential">Credential {certification.credentialId}</p>
+                </div>
+              </div>
+            ))}
+            <h3 className="pf-edu-label">Activities and societies</h3>
+            <ul className="pf-edu-list">
+              {education.activities.map((activity) => <li key={activity}>{activity}</li>)}
+            </ul>
+            <h3 className="pf-edu-label">Relevant coursework</h3>
+            <TagList items={education.coursework} />
+            <p className="pf-meta pf-edu-school">Before university: A Levels (3A*, 1A) and O Levels (10A*) at Beaconhouse, SAT 1500.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="pf-band pf-band-gray pf-section" data-stop="Projects" id="projects">
+        <div className="pf-container">
+          <div className="pf-section-head" data-reveal="">
+            <h2 className="pf-h2">Things I’ve built.</h2>
+            <TextLink onClick={() => onNavigate("/projects")}>View all {projects.length} projects</TextLink>
+          </div>
+          <div className="pf-bento">
+            {grid.map(({ project, size }, index) => (
+              <ProjectBentoTile index={index} key={project.id} onOpenPreview={() => setPreviewProject(project)} project={project} size={size} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="pf-band pf-band-dark pf-section" data-stop="Honors" id="honors">
+        <div className="pf-container">
+          <h2 className="pf-h2 pf-section-title" data-reveal="">Outside of code.</h2>
+          <HonorsGallery />
+        </div>
+      </section>
+
+      <section aria-label="Contact and resume" className="pf-band pf-band-gray pf-section" data-stop="Contact" id="contact">
         <div className="pf-container pf-duo">
-          <article className="pf-tile pf-contact-tile" data-reveal="" id="contact">
+          <article className="pf-tile pf-contact-tile" data-reveal="">
             <p className="pf-kicker">Contact</p>
             <h2 className="pf-tile-title">Get in touch.</h2>
             <SocialLinks copyEmail={copyEmail} copyStatus={copyStatus} variant="list" />
@@ -195,11 +245,7 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
             <h2 className="pf-tile-title">The short version.</h2>
             <p className="pf-tile-text">Everything on one page. Read it here or download a copy.</p>
             <div className="pf-button-row">
-              <button
-                className="pf-btn"
-                onClick={() => handleResumeDownload("professional_editorial")}
-                type="button"
-              >
+              <button className="pf-btn" onClick={() => handleResumeDownload("professional_editorial")} type="button">
                 Download Resume <Download aria-hidden="true" size={17} />
               </button>
               <TextLink href={config.resumeFallbackUrl}>View Resume</TextLink>
@@ -209,141 +255,7 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
         </div>
       </section>
 
-      <section className="pf-band pf-band-light pf-section" id="education">
-        <div className="pf-container">
-          <SectionHeader kicker="Education" title="Computer science foundation." />
-          <article className="pf-tile pf-edu-main" data-reveal="">
-            <div className="pf-edu-head">
-              <div>
-                <p className="pf-eyebrow">University</p>
-                <h3 className="pf-tile-title">{education.university}</h3>
-                <p className="pf-tile-text">{education.degree} / {education.location}</p>
-              </div>
-              <p className="pf-edu-period">{education.period}</p>
-            </div>
-            <dl className="pf-stats">
-              {education.honors.map((honor) => (
-                <div key={honor.term}>
-                  <dt>{honor.title}, {honor.term}</dt>
-                  <dd><b className="pf-stat-figure">{honor.gpa}</b>{honor.semester} GPA, out of {education.cgpa.scale}.</dd>
-                </div>
-              ))}
-              <div className="pf-stat-quiet">
-                <dt>Cumulative GPA</dt>
-                <dd><b>{education.cgpa.value}</b>Out of {education.cgpa.scale}, {education.degree}.</dd>
-              </div>
-            </dl>
-            <div className="pf-edu-foot">
-              <div>
-                <p className="pf-eyebrow">Activities and societies</p>
-                <ul className="pf-plain-list">
-                  {education.activities.map((activity) => <li key={activity}>{activity}</li>)}
-                </ul>
-              </div>
-              <div>
-                <p className="pf-eyebrow">Relevant coursework</p>
-                <TagList items={education.coursework} />
-              </div>
-            </div>
-            <p className="pf-edu-school-line">
-              Before university: A Levels (3A*, 1A) and O Levels (10A*) at Beaconhouse, SAT 1500.
-            </p>
-          </article>
-          {certifications.map((certification) => (
-            <article className="pf-tile pf-cert pf-cert-wide" data-reveal="" key={certification.credentialId}>
-              <div>
-                <p className="pf-eyebrow">Certification</p>
-                <p className="pf-big-figure">AWS</p>
-                <p className="pf-figure-sub">Certified Cloud Practitioner</p>
-              </div>
-              <div>
-                <h3 className="pf-title-md">{certification.issuer}</h3>
-                <p className="pf-meta">Issued {certification.issued} / Expires {certification.expires}</p>
-                <p className="pf-meta pf-credential"><span>Credential ID</span><span>{certification.credentialId}</span></p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="pf-band pf-band-dark pf-section" id="experience">
-        <div className="pf-container">
-          <SectionHeader kicker="Experience" title="Where I’ve worked.">
-            I started out writing C/C++ for embedded Linux, moved through data and agentic AI internships, and now build production software full time.
-          </SectionHeader>
-          <ol className="pf-timeline">
-            {experience.map((item) => {
-              const [title, company] = displayText(item.title).split(" - ");
-              const detail = experienceDetails[displayText(item.title)];
-              return (
-                <li className="pf-role" data-reveal="" key={item.title}>
-                  <div className="pf-role-when">
-                    <span>{item.period}</span>
-                    {detail ? <span>{detail.location}</span> : null}
-                  </div>
-                  <div className="pf-role-who">
-                    {detail ? <p className="pf-eyebrow">{detail.focus}</p> : null}
-                    <h3 className="pf-title-lg">{company ?? item.title}</h3>
-                    <p className="pf-role-title">{title}</p>
-                  </div>
-                  <div className="pf-role-what">
-                    <ul className="pf-bullets">
-                      {(detail?.impact ?? [displayText(item.detail)]).map((impact) => <li key={impact}>{impact}</li>)}
-                    </ul>
-                    {detail ? <TagList items={detail.tags} variant="text" /> : null}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      </section>
-
-      <section className="pf-band pf-band-gray pf-section" id="work">
-        <div className="pf-container">
-          <SectionHeader kicker="Projects and Skills" title="Things I’ve built.">
-            {projects.length} projects so far, from computer vision and RAG to AI agents, backend services, DevOps, and data science.
-          </SectionHeader>
-          <div className="pf-feature-grid">
-            {featuredProjects.map((project, index) => (
-              <FeaturedProjectTile index={index} key={project.id} onOpenPreview={() => setPreviewProject(project)} project={project} />
-            ))}
-          </div>
-
-          <div className="pf-subsection-head" data-reveal="">
-            <h3 className="pf-title-lg">More from the archive.</h3>
-            <TextLink onClick={() => onNavigate("/projects")}>View all {projects.length} projects</TextLink>
-          </div>
-          <div className="pf-thumb-grid">
-            {archivePreview.map((project, index) => (
-              <ProjectThumb index={index} key={project.id} onOpenPreview={() => setPreviewProject(project)} project={project} />
-            ))}
-          </div>
-
-          <div className="pf-subsection-head" data-reveal="" id="skills">
-            <h3 className="pf-title-lg">Grouped capabilities.</h3>
-          </div>
-          <div className="pf-tile pf-skills-tile" data-reveal="">
-            <div className="pf-skill-grid">
-              {skills.map((group) => (
-                <div className="pf-skill" key={group.category}>
-                  <h4 className="pf-title-md">{group.category}</h4>
-                  <TagList items={group.items} />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="pf-band pf-band-dark pf-section" id="honors">
-        <div className="pf-container">
-          <SectionHeader kicker="Leadership and Honors" title="Outside of code." />
-          <HonorsGallery />
-        </div>
-      </section>
-
-      <ProfessionalFooter copyEmail={copyEmail} copyStatus={copyStatus} onNavigate={onNavigate} onSectionLink={scrollToSection} />
+      <ProfessionalFooter />
       <ProjectPreviewDialog onClose={() => setPreviewProject(null)} project={previewProject} />
     </main>
   );

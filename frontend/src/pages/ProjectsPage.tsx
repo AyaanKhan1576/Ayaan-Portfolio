@@ -9,7 +9,6 @@ import { ChevronLeft, Plus } from "lucide-react";
 import { ProfessionalFooter, ProfessionalNav, type PortfolioRoute } from "../components/professional/ProfessionalChrome";
 import { ProjectLinks, ProjectMedia, ProjectPreviewDialog, TagList } from "../components/professional/ProjectComponents";
 import { projects } from "../data/projects";
-import { useCopyEmail } from "../hooks/useCopyEmail";
 import { prefersReducedMotion, useReveal } from "../hooks/useMotion";
 import { projectFilters, projectMatches, type ProjectFilter } from "../lib/projectFilters";
 import type { Project } from "../types";
@@ -20,7 +19,6 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (path: PortfolioRoute
   const [projectFilter, setProjectFilter] = useState<ProjectFilter>("All");
   const [expandedProject, setExpandedProject] = useState<string | null>(null);
   const [previewProject, setPreviewProject] = useState<Project | null>(null);
-  const { copyEmail, copyStatus } = useCopyEmail();
   const filteredProjects = useMemo(
     () => projects.filter((project) => projectMatches(project, projectFilter)),
     [projectFilter],
@@ -94,7 +92,7 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (path: PortfolioRoute
         </div>
       </section>
 
-      <ProfessionalFooter copyEmail={copyEmail} copyStatus={copyStatus} onNavigate={onNavigate} />
+      <ProfessionalFooter />
       <ProjectPreviewDialog onClose={() => setPreviewProject(null)} project={previewProject} />
     </main>
   );
