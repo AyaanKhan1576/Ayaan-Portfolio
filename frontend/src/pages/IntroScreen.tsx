@@ -2,11 +2,13 @@
  * Module: IntroScreen.tsx
  * Description: Landing page. One room seen two ways: the 3D render leads to the
  * professional portfolio, the line drawing to the interactive room. The cards under the
- * stage are the buttons on phones and the whole page when WebGL is unavailable.
+ * stage are the buttons on phones and the whole page when WebGL is unavailable. Under
+ * them, rolling strips show the companies Ayaan built for and worked with.
  */
 import type { CSSProperties } from "react";
 import { useCallback, useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { CompanyStrips } from "../components/landing/CompanyStrips";
 import { RoomStage, type StageStatus } from "../components/landing/RoomStage";
 import { ResumePaper } from "../components/professional/ResumePaper";
 import { SmartImage } from "../components/professional/SmartImage";
@@ -84,6 +86,10 @@ export function IntroScreen({
           </p>
         ) : null}
       </section>
+
+      <div className="pf-container pf-enter" style={delay(760)}>
+        <CompanyStrips />
+      </div>
     </main>
   );
 }

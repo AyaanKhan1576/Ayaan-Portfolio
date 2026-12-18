@@ -9,6 +9,7 @@
 import { useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { ExperienceTabs } from "../components/professional/ExperienceTabs";
+import { HeroOrbit } from "../components/professional/HeroOrbit";
 import { HonorsGallery } from "../components/professional/HonorsGallery";
 import { PoseStack } from "../components/professional/PoseStack";
 import {
@@ -49,6 +50,7 @@ const gridProjects: Array<{ id: string; size: "large" | "regular" | "wide" }> = 
 export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: PortfolioRoute) => void }) {
   const pageRef = useRef<HTMLElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
+  const nameRef = useRef<HTMLHeadingElement | null>(null);
   const showcaseRef = useRef<HTMLDivElement | null>(null);
   const [motionEnabled] = useState(() => !prefersReducedMotion());
   const [previewProject, setPreviewProject] = useState<Project | null>(null);
@@ -73,10 +75,11 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
       <ProfessionalNav current="home" onNavigate={onNavigate} />
       <SectionRuler />
 
-      <section className="pf-band pf-band-dark pf-hero" data-stop="Start" id="top" ref={heroRef}>
+      <section className="pf-band pf-band-dark pf-hero pf-hero-orbit" data-stop="Start" id="top" ref={heroRef}>
+        <HeroOrbit anchorRef={nameRef} />
         <div className="pf-container pf-hero-inner">
           <p className="pf-hero-eyebrow pf-enter" style={revealDelay(1, 120)}>AI & Software Engineer</p>
-          <h1 className="pf-display pf-enter" style={revealDelay(2, 120)}>Ayaan Khan</h1>
+          <h1 className="pf-display pf-enter" ref={nameRef} style={revealDelay(2, 120)}>Ayaan Khan</h1>
           <p className="pf-hero-lede pf-enter" style={revealDelay(3, 120)}>
             I build AI features and the backend systems behind them, from computer vision to document search and chat assistants.
           </p>

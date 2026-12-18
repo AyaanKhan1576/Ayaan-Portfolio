@@ -1,13 +1,14 @@
 /**
  * Module: ProjectsPage.tsx
- * Description: Project archive page with a sticky category filter and project tiles
- * that expand in place.
+ * Description: Project archive page: a hero with rolling rows of the tools used, a
+ * sticky category filter, and project tiles that expand in place.
  */
 import type { CSSProperties } from "react";
 import { useMemo, useRef, useState } from "react";
 import { ChevronLeft, Plus } from "lucide-react";
 import { ProfessionalFooter, ProfessionalNav, type PortfolioRoute } from "../components/professional/ProfessionalChrome";
 import { ProjectLinks, ProjectMedia, ProjectPreviewDialog, TagList } from "../components/professional/ProjectComponents";
+import { TechStrip } from "../components/professional/TechStrip";
 import { projects } from "../data/projects";
 import { prefersReducedMotion, useReveal } from "../hooks/useMotion";
 import { projectFilters, projectMatches, type ProjectFilter } from "../lib/projectFilters";
@@ -29,7 +30,7 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (path: PortfolioRoute
     <main className={`pf ${motionEnabled ? "pf-motion" : ""}`} ref={pageRef}>
       <ProfessionalNav current="projects" onNavigate={onNavigate} />
 
-      <section className="pf-band pf-band-dark pf-page-hero">
+      <section className="pf-band pf-band-dark pf-page-hero has-tech">
         <div className="pf-container">
           <button className="pf-back pf-enter" onClick={() => onNavigate("/professional")} type="button">
             <ChevronLeft aria-hidden="true" size={16} />
@@ -42,6 +43,9 @@ export function ProjectsPage({ onNavigate }: { onNavigate: (path: PortfolioRoute
               A technical archive across AI/ML, computer vision, RAG, agentic workflows, backend engineering, DevOps,
               data science, and systems coursework.
             </p>
+          </div>
+          <div className="pf-enter" style={{ "--reveal-delay": "420ms" } as CSSProperties}>
+            <TechStrip />
           </div>
         </div>
       </section>

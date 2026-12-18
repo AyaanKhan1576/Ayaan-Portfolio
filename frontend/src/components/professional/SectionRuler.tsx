@@ -13,7 +13,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { hapticPulse, listenForAudioUnlock, navSound, registerHapticSwitch } from "../../lib/navFeedback";
+import { hapticPulse, navSound, registerHapticSwitch } from "../../lib/navFeedback";
 import { prefersReducedMotion } from "../../hooks/useMotion";
 
 const HORIZONTAL_QUERY = "(max-width: 860px)";
@@ -51,7 +51,6 @@ export function SectionRuler() {
     const count = countRef.current;
     if (!ruler || !track || !tickLayer || !stopLayer || !needle || !count) return undefined;
 
-    listenForAudioUnlock();
     registerHapticSwitch(switchRef.current);
 
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-stop]"));
@@ -94,11 +93,7 @@ export function SectionRuler() {
 
       if (lastTick !== null && tickIndex !== lastTick && programmatic === 0) {
         replay(ticks[Math.min(ticks.length - 1, Math.max(tickIndex, 0))], "is-kicked");
-        if (major === lastMajor) {
-          const span = (stopsAt[major + 1] ?? maxScroll) - stopsAt[major];
-          navSound.tick(span > 0 ? (y - stopsAt[major]) / span : 0);
-          hapticPulse(5);
-        }
+        if (major === lastMajor) hapticPulse(5);
       }
 
       if (major !== lastMajor) {
@@ -107,10 +102,7 @@ export function SectionRuler() {
         if (lastMajor !== null) {
           replay(needle, "is-settling");
           replay(stops[major], "is-arriving");
-          if (programmatic === 0) {
-            navSound.detent(major);
-            hapticPulse(14);
-          }
+          if (programmatic === 0) hapticPulse(14);
         }
         lastMajor = major;
       }
@@ -180,7 +172,6 @@ export function SectionRuler() {
       hapticPulse(10, fromTap);
       const done = () => {
         programmatic = Math.max(0, programmatic - 1);
-        navSound.detent(index);
         update();
       };
       if ("onscrollend" in window) window.addEventListener("scrollend", done, { once: true });
