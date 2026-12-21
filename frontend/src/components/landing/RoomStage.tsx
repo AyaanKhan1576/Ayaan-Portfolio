@@ -68,7 +68,7 @@ export function RoomStage({
       .then(({ createRoomScene }) => {
         if (cancelled) return;
         const scene = createRoomScene(canvas, {
-          screenSrc: "/media/pose2play-screen.jpg",
+          screenSrc: "/media/pose2play-screen.png",
           reducedMotion: !motionEnabled,
           onFrame: ({ me, cat }) => {
             placeSprite(meRef.current, me);
