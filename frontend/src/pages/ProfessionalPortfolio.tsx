@@ -3,11 +3,10 @@
  * Description: Professional home page, built for a quick skim. Alternating dark, light and
  * gray bands; a centred hero; the Pose2Play demo video with its architecture stack beside
  * the explanation; About, Experience, Education, Projects and Honors laid out side by side
- * where they can be; and contact and resume tiles at the end. A to-scale section ruler on
+ * where they can be; and contact and resume tiles at the end. A section index on
  * the left (a strip under the nav on phones) tracks progress and jumps between sections.
  */
 import { useRef, useState } from "react";
-import { Download } from "lucide-react";
 import { ExperienceTabs } from "../components/professional/ExperienceTabs";
 import { HeroOrbit } from "../components/professional/HeroOrbit";
 import { HonorsGallery } from "../components/professional/HonorsGallery";
@@ -23,7 +22,7 @@ import {
 } from "../components/professional/ProfessionalChrome";
 import { AutoVideo, ProjectBentoTile, ProjectPreviewDialog, TagList } from "../components/professional/ProjectComponents";
 import { ResumePaper } from "../components/professional/ResumePaper";
-import { SectionRuler } from "../components/professional/SectionRuler";
+import { SectionIndex } from "../components/professional/SectionIndex";
 import { SmartImage } from "../components/professional/SmartImage";
 import { config } from "../config";
 import { certifications, education } from "../data/education";
@@ -72,22 +71,22 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
 
   return (
     <main className={`pf pf-home ${motionEnabled ? "pf-motion" : ""}`} ref={pageRef}>
-      <ProfessionalNav current="home" onNavigate={onNavigate} />
-      <SectionRuler />
+      <ProfessionalNav current="home" heroNameRef={nameRef} onNavigate={onNavigate} />
+      <SectionIndex />
 
       <section className="pf-band pf-band-dark pf-hero pf-hero-orbit" data-stop="Start" id="top" ref={heroRef}>
         <HeroOrbit anchorRef={nameRef} />
         <div className="pf-container pf-hero-inner">
-          <p className="pf-hero-eyebrow pf-enter" style={revealDelay(1, 120)}>AI & Software Engineer</p>
-          <h1 className="pf-display pf-enter" ref={nameRef} style={revealDelay(2, 120)}>Ayaan Khan</h1>
+          <h1 className="pf-display pf-enter" ref={nameRef} style={revealDelay(1, 120)}>Ayaan Khan</h1>
+          <p className="pf-hero-role pf-enter" style={revealDelay(2, 120)}>AI & Software Engineer</p>
           <p className="pf-hero-lede pf-enter" style={revealDelay(3, 120)}>
             I build AI features and the backend systems behind them, from computer vision to document search and chat assistants.
           </p>
           <div className="pf-hero-actions pf-enter" style={revealDelay(4, 120)}>
             <button className="pf-btn" onClick={() => handleResumeDownload("professional_hero")} type="button">
-              Download Resume <Download aria-hidden="true" size={17} />
+              Download Resume
             </button>
-            <TextLink onClick={() => scrollToSection("contact")}>Get in touch</TextLink>
+            <button className="pf-hero-contact" onClick={() => scrollToSection("contact")} type="button">Get in touch</button>
           </div>
           <div className="pf-enter" style={revealDelay(5, 120)}>
             <SocialLinks copyEmail={copyEmail} copyStatus={copyStatus} />
@@ -249,7 +248,7 @@ export function ProfessionalPortfolio({ onNavigate }: { onNavigate: (path: Portf
             <p className="pf-tile-text">Everything on one page. Read it here or download a copy.</p>
             <div className="pf-button-row">
               <button className="pf-btn" onClick={() => handleResumeDownload("professional_editorial")} type="button">
-                Download Resume <Download aria-hidden="true" size={17} />
+                Download Resume
               </button>
               <TextLink href={config.resumeFallbackUrl}>View Resume</TextLink>
             </div>

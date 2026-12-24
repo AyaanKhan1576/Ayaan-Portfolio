@@ -291,16 +291,13 @@
 }
 
 
-/* The hero copy sits above the rings with a soft dark halo so it always reads. */
+/*
+ * The hero copy sits above the rings. HeroOrbit fades items out before they reach it, so it
+ * needs no shadow; one on each line would dim the line above.
+ */
 .pf-hero-orbit .pf-hero-inner {
   position: relative;
   z-index: 1;
-}
-
-.pf-hero-orbit .pf-display,
-.pf-hero-orbit .pf-hero-eyebrow,
-.pf-hero-orbit .pf-hero-lede {
-  filter: drop-shadow(0 0 18px #000) drop-shadow(0 0 30px #000);
 }
 
 /* The rings need room either side of the name; below this width they are left out. */

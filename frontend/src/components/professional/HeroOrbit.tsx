@@ -35,7 +35,7 @@ const RINGS: RingConfig[] = [
   { rx: 560, ry: 195, tilt: 60, speed: -0.035, weight: 0.9 },
 ];
 const WIDEST_RX = Math.max(...RINGS.map((ring) => ring.rx));
-// Space between an item's centre and the hero's side edge: the section ruler (about 140px)
+// Space between an item's centre and the hero's side edge: the section index (about 140px)
 // plus half of a wide item.
 const SIDE_GUTTER_PX = 230;
 // Gap kept around each line of copy, and the distance over which items fade back in.

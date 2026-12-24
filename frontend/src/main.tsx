@@ -6,6 +6,7 @@ import { App } from "./App";
 import "@fontsource-variable/inter/opsz.css";
 import "./styles.css";
 import "./styles/professional.css";
+import "./styles/section-index.css";
 import "./styles/proof.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

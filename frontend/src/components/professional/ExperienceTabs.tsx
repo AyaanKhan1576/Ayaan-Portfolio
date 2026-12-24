@@ -8,7 +8,7 @@ import type { KeyboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { experience } from "../../data/experience";
 import { prefersReducedMotion } from "../../hooks/useMotion";
-import { hapticPulse, navSound } from "../../lib/navFeedback";
+import { hapticPulse } from "../../lib/navFeedback";
 import { TagList } from "./ProjectComponents";
 
 const SWAP_MS = 150;
@@ -27,7 +27,6 @@ export function ExperienceTabs() {
     if (moveFocus) tabRefs.current[index]?.focus();
     if (index === selected) return;
     setSelected(index);
-    navSound.select();
     hapticPulse(10, true);
     // The panel fades out, swaps content, then fades back in.
     if (timerRef.current) window.clearTimeout(timerRef.current);

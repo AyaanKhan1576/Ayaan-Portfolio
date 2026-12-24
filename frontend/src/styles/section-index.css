@@ -1,0 +1,134 @@
+/*
+ * Module: section-index.css
+ * Description: The professional page's section index: names down the left side on desktops,
+ * a strip under the header on phones. Loaded after professional.css, whose tokens it uses.
+ */
+
+/*
+ * White ink with "difference" blending inverts against whatever band is underneath, name by
+ * name, so the list stays readable while the edge of a dark or light band passes through it.
+ */
+.pf-index {
+  position: fixed;
+  top: 50%;
+  /* Moves in on wide screens, but stays clear of the logos circling the hero. */
+  left: max(24px, calc(50vw - 800px));
+  z-index: 90;
+  color: #fff;
+  font-size: 0.8125rem;
+  transform: translateY(-50%);
+  mix-blend-mode: difference;
+}
+
+.pf-index-now {
+  display: none;
+}
+
+.pf-index a {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  color: #8c8c8c;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.pf-index a[aria-current] {
+  color: #fff;
+  font-weight: 600;
+}
+
+.pf-index a:focus-visible {
+  outline-color: #fff;
+}
+
+@media (hover: hover) {
+  .pf-index a:hover {
+    color: #fff;
+  }
+}
+
+.pf-index a span {
+  position: relative;
+}
+
+/* The current name is underlined as far as its section has been read. */
+.pf-index a[aria-current] span::before,
+.pf-index a[aria-current] span::after {
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 1.5px;
+  background: #555;
+  content: "";
+}
+
+.pf-index a[aria-current] span::after {
+  background: #fff;
+  transform: scaleX(var(--read, 0));
+  transform-origin: left;
+}
+
+/* Off-screen native switch; toggling it inside a tap gives iPhones a system haptic. */
+.pf-haptic-switch {
+  position: absolute;
+  left: -9999px;
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 860px) {
+  /* One bar per section, laid out as a strip that can be tapped or dragged. */
+  .pf-index {
+    top: var(--nav-h);
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+    padding-inline: var(--gutter);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    background: #000;
+    transform: none;
+    mix-blend-mode: normal;
+  }
+
+  .pf-index-now {
+    display: block;
+    font-weight: 600;
+  }
+
+  .pf-index ol {
+    display: flex;
+    touch-action: pan-y;
+  }
+
+  .pf-index a {
+    position: relative;
+    justify-content: center;
+    width: 26px;
+    height: 40px;
+    -webkit-touch-callout: none;
+  }
+
+  .pf-index a span {
+    display: none;
+  }
+
+  .pf-index a::before,
+  .pf-index a::after {
+    position: absolute;
+    top: calc(50% - 1.5px);
+    left: 4px;
+    width: 18px;
+    height: 3px;
+    background: #4a4a4a;
+    content: "";
+  }
+
+  .pf-index a::after {
+    background: #fff;
+    transform: scaleX(var(--read, 0));
+    transform-origin: left;
+  }
+}

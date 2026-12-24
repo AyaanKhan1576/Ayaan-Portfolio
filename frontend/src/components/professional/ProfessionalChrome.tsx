@@ -3,8 +3,9 @@
  * Description: Shared navigation, footer, text links, and contact links for the
  * professional home page and the project archive page.
  */
-import type { CSSProperties, ReactNode } from "react";
-import { ChevronRight, FileText, Github, Linkedin, Mail } from "lucide-react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, ChevronRight, FileText, Github, Linkedin, Mail } from "lucide-react";
 import { config } from "../../config";
 import type { CopyStatus } from "../../hooks/useCopyEmail";
 import { prefersReducedMotion, useScrolled } from "../../hooks/useMotion";
@@ -31,26 +32,54 @@ export function revealDelay(index: number, stepMs = 90): CSSProperties {
   return { "--reveal-delay": `${index * stepMs}ms` } as CSSProperties;
 }
 
-export function ProfessionalNav({ current, onNavigate }: { current: "home" | "projects"; onNavigate: (path: PortfolioRoute) => void }) {
+/** True while the hero's large name is still visible below the navigation bar. */
+function useHeroNameInView(heroNameRef?: RefObject<HTMLElement | null>): boolean {
+  const [inView, setInView] = useState(Boolean(heroNameRef));
+  useEffect(() => {
+    const name = heroNameRef?.current;
+    if (!name || !("IntersectionObserver" in window)) {
+      setInView(false);
+      return undefined;
+    }
+    const navHeight = parseFloat(getComputedStyle(name).getPropertyValue("--nav-h")) || 52;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: `-${navHeight}px 0px 0px 0px` });
+    observer.observe(name);
+    return () => observer.disconnect();
+  }, [heroNameRef]);
+  return inView;
+}
+
+type ProfessionalNavProps = {
+  current: "home" | "projects";
+  /** The hero's own name; the bar leaves its copy out until this one has scrolled away. */
+  heroNameRef?: RefObject<HTMLElement | null>;
+  onNavigate: (path: PortfolioRoute) => void;
+};
+
+export function ProfessionalNav({ current, heroNameRef, onNavigate }: ProfessionalNavProps) {
   const scrolled = useScrolled(12);
+  const heroNameInView = useHeroNameInView(heroNameRef);
   return (
     <header className={`pf-nav ${scrolled ? "is-scrolled" : ""}`}>
       <div className="pf-container pf-nav-inner">
-        <button className="pf-nav-brand" onClick={() => onNavigate("/")} type="button">Ayaan Khan</button>
+        <button className={`pf-nav-brand ${heroNameInView ? "is-hidden" : ""}`} onClick={() => onNavigate("/")} type="button">Ayaan Khan</button>
         <nav aria-label="Primary" className="pf-nav-links">
           <button
             aria-current={current === "home" ? "page" : undefined}
+            className="pf-nav-wide"
             onClick={() => (current === "home" ? window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" }) : onNavigate("/professional"))}
             type="button"
           >
-            Story
+            Home
           </button>
           <button aria-current={current === "projects" ? "page" : undefined} onClick={() => onNavigate("/projects")} type="button">
             Projects
           </button>
-          <a href={config.resumeFallbackUrl} rel="noreferrer" target="_blank">Resume</a>
+          <a className="pf-nav-wide" href={config.resumeFallbackUrl} rel="noreferrer" target="_blank">Resume</a>
         </nav>
-        <button className="pf-nav-cta" onClick={() => onNavigate("/room")} onFocus={prefetchRoom} onPointerEnter={prefetchRoom} type="button">Interactive Portfolio</button>
+        <button className="pf-nav-cta" onClick={() => onNavigate("/room")} onFocus={prefetchRoom} onPointerEnter={prefetchRoom} type="button">
+          Interactive room<ArrowUpRight aria-hidden="true" size={15} strokeWidth={2.25} />
+        </button>
       </div>
     </header>
   );
